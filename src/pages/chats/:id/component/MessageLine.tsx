@@ -158,7 +158,7 @@ const SenderPhoto = styled(ImageWrapper)`
   flex-shrink: 0;
   width: 52px;
   height: 52px;
-  border-radius: ${({ theme }) => theme.radius};
+  border-radius: ${({ theme }) => theme.radius.md};
 `;
 
 const EmptySpace = styled.div`

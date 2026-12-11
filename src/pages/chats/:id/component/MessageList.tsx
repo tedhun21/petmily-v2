@@ -166,7 +166,6 @@ const Container = styled.div`
   overflow: hidden;
 `;
 
-// column-reverse, 스크롤 설정을 같이해야 스크롤이 밑에서 시작
 const List = styled.ul`
   display: flex;
   flex-direction: column-reverse;
@@ -179,7 +178,7 @@ const List = styled.ul`
 const SenderPhoto = styled(ImageWrapper)`
   width: 32px;
   height: 32px;
-  border-radius: ${({ theme }) => theme.radius};
+  border-radius: ${({ theme }) => theme.radius.md};
 `;
 
 const Floating = styled.div`

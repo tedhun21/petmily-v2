@@ -1,7 +1,6 @@
+import { useState } from 'react';
 import useSWR from 'swr';
 import dayjs from 'dayjs';
-
-import SelectedPetsitter from './SelectedPetsitter';
 import Text from '@/components/ui/atoms/Text/Text';
 import { timeRange } from '@/utils/date';
 import Confirm from './Confirm';
@@ -18,29 +17,35 @@ interface IProps {
 }
 
 export default function Checkout({ petsitterUser }: IProps) {
+  const [isConfirmed, setIsConfirmed] = useState(false);
   const {
     watch,
     formState: { isValid },
   } = useFormContext<FormValues>();
 
-  const startDate = watch('startDate');
-  const endDate = watch('endDate');
+  const term = watch('term');
   const startTime = watch('startTime');
   const endTime = watch('endTime');
   const address = watch('address');
   const detailAddress = watch('detailAddress');
 
-  const { data: petsitter } = useSWR(petsitterUser?.id ? `/users/${petsitterUser?.id}` : null, fetcher);
+  const { data: petsitter } = useSWR<User>(petsitterUser.id ? `/users/${petsitterUser.id}` : null, fetcher);
 
-  const startStr = startDate ? dayjs(startDate).format('YYYY-MM-DD') : '';
-  const endStr = endDate ? dayjs(endDate).format('YYYY-MM-DD') : '';
+  const startStr = term?.from ? dayjs(term.from).format('YYYY-MM-DD') : '';
+  const endStr = term?.to ? dayjs(term.to).format('YYYY-MM-DD') : '';
   const dateDisplay = !endStr || startStr === endStr ? startStr : `${startStr} ~ ${endStr}`;
 
   return (
     <Flex $dir="col" css={{ height: '100%' }}>
       <Box $p="md" css={{ flex: 1, overflowY: 'auto' }}>
         <Flex $dir="col" $gap="xl">
-          {petsitter && <SelectedPetsitter user={petsitter} />}
+          {petsitter && (
+            <Box $p="lg" $bg="default" $br="lg" $shadow="dp01">
+              <Text $size="lg" $weight="bold">
+                {petsitter.nickname} 펫시터
+              </Text>
+            </Box>
+          )}
 
           <Box $p="lg" $bg="default" $br="lg" $shadow="dp01">
             <Text $size="lg" $weight="bold">
@@ -76,8 +81,8 @@ export default function Checkout({ petsitterUser }: IProps) {
       </Box>
 
       <Box $p="md" css={{ flexShrink: 0 }}>
-        <Confirm />
-        <Button disabled={!isValid} type="submit" variant="accent" size="xl" fullWidth>
+        <Confirm value={isConfirmed} onValueChange={setIsConfirmed} />
+        <Button disabled={!isValid || !isConfirmed} type="submit" variant="accent" size="xl" fullWidth>
           예약하기
         </Button>
       </Box>

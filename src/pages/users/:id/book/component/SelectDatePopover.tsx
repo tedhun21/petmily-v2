@@ -1,7 +1,7 @@
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import dayjs from 'dayjs';
 import { Popover } from '@/components/ui';
-import { DayOfWeek, type DayOfWeekType } from '@/types/common.type';
+import { DayOfWeek, type DayOfWeek as DayOfWeekType } from '@/types/common.type';
 import Button from '@/components/ui/atoms/Button/Button';
 import { css } from '@emotion/react';
 import Calendar from '@/components/DayPicker';

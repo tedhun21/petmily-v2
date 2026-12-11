@@ -30,7 +30,7 @@ export default function NotificationDropdown() {
 
     if (previousPageData && previousPageData.pagination?.nextCursor?.id) {
       const { nextCursor } = previousPageData.pagination;
-      return `/notifications?cursorId=${nextCursor.id}&cursorDate=${nextCursor.createdAt}&limit=${LIMIT}`;
+      return `/notifications?cursorId=${nextCursor.id}&cursorDate=${nextCursor.date}&limit=${LIMIT}`;
     }
 
     return null;

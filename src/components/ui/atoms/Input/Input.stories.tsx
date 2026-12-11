@@ -27,7 +27,7 @@ const meta: Meta<typeof Input> = {
     },
     $rounded: {
       control: 'select',
-      options: ['sm', 'md', 'lg', 'circle'],
+      options: ['sm', 'md', 'lg'],
       description: '테두리 둥글기',
     },
     disabled: {
@@ -88,7 +88,6 @@ export const Rounded: Story = {
       <Input {...args} $rounded="sm" placeholder="Rounded SM" />
       <Input {...args} $rounded="md" placeholder="Rounded MD" />
       <Input {...args} $rounded="lg" placeholder="Rounded LG" />
-      <Input {...args} $rounded="circle" placeholder="Rounded Circle" />
     </Flex>
   ),
 };

@@ -120,7 +120,7 @@ export default function ChatHeader() {
 const MemberImage = styled(ImageWrapper)`
   width: 40px;
   height: 40px;
-  border-radius: ${({ theme }) => theme.radius};
+  border-radius: ${({ theme }) => theme.radius.md};
 `;
 
 const fadeIn = keyframes`

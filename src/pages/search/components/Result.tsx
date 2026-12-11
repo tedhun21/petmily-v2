@@ -30,17 +30,17 @@ export default function Result({ user }: ResultProps) {
                 color: ${theme.colors.background.accent};
               `}
             />
-            <span>{user.petsitter?.star != null ? user.petsitter.star.toFixed(1) : '-'}</span>
+            <span>{user.petsitterProfile?.star != null ? user.petsitterProfile.star.toFixed(1) : '-'}</span>
           </Flex>
           <Flex $align="center" $gap="xs">
             <SquarePen />
-            <span>{user.petsitter?.reviewCount}</span>
+            <span>{user.petsitterProfile?.reviewCount}</span>
           </Flex>
         </Flex>
 
         <ul>
           <Flex $gap="xs">
-            {(user?.petsitter?.possiblePetSpecies ?? []).map((species: PetSpecies) => (
+            {(user.petsitterProfile?.possiblePetSpecies ?? []).map((species: PetSpecies) => (
               <li key={species}>
                 {species === PetSpecies.DOG ? <Dog /> : species === PetSpecies.CAT ? <Cat /> : null}
               </li>

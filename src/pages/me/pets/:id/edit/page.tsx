@@ -19,7 +19,7 @@ import {
   TypeRadioLabel,
 } from '../../register/page';
 import { fetcher, deleter, updater } from '@/api';
-import { PetGender, PetSpecies, type PetSpeciesType } from '@/types/pet.type';
+import { PetGender, PetSpecies } from '@/types/pet.type';
 import { Input } from '@/components/ui/atoms/Input/Input';
 import { ImageCentered } from '@/styles/commonStyle';
 import Text from '@/components/ui/atoms/Text/Text';
@@ -141,7 +141,7 @@ export default function EditPetPage() {
   };
 
   const handlePetSpecies = (e: MouseEvent<HTMLInputElement>) => {
-    const value = (e.target as HTMLInputElement).value as PetSpeciesType;
+    const value = (e.target as HTMLInputElement).value as PetSpecies;
     setValue('species', value);
   };
 

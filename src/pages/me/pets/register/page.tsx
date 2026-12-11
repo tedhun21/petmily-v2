@@ -8,7 +8,7 @@ import useSWRMutation from 'swr/mutation';
 import { toast } from '@/components/toast/toast';
 import { Cat, Dog, Mars, Venus, X } from 'lucide-react';
 
-import { PetGender, PetSpecies, type PetSpeciesType } from '@/types/pet.type';
+import { PetGender, PetSpecies } from '@/types/pet.type';
 import { poster } from '@/api';
 import Button from '@/components/ui/atoms/Button/Button';
 import { Input } from '@/components/ui/atoms/Input/Input';
@@ -107,7 +107,7 @@ export default function CreatePetPage() {
   };
 
   const handlePetSpecies = (e: MouseEvent<HTMLInputElement>) => {
-    const value = (e.target as HTMLInputElement).value as PetSpeciesType;
+    const value = (e.target as HTMLInputElement).value as PetSpecies;
     setValue('species', value);
   };
 

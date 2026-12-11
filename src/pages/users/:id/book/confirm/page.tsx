@@ -24,7 +24,7 @@ export default function ConfirmPage() {
 
   const [checked, setChecked] = useState(false);
 
-  const { copy, isCopied } = useClipboard();
+  const { copy } = useClipboard();
 
   // 펫시터 정보를 토대로 예약 가져오기 (draft 상태)
   const { data: reservation } = useAuthSWR(`/reservations/${reservationId}`, fetcher);
