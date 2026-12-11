@@ -1,18 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import newMessageReducer from './newMessageSlice';
-import notificationReducer from './notificationSlice';
-import modalReducer from './modalSlice';
-import contextReducer from './contextSlice';
-import authReducer from './authSlice';
+import authReducer from './slices/authSlice';
+import careFilterReducer from './slices/careFilterSlice';
+import searchReducer from './slices/searchSlice';
 
 export const store = configureStore({
   reducer: {
-    newMessage: newMessageReducer,
-    notification: notificationReducer,
-    modal: modalReducer,
-    context: contextReducer,
     auth: authReducer,
+    careFilter: careFilterReducer,
+    search: searchReducer,
   },
 });
 

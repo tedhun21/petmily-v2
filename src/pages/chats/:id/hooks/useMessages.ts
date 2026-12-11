@@ -1,51 +1,177 @@
-import { fetcher } from 'api';
-import { useAuthSWRInfinite } from 'hooks/authSWR';
-import { useMemo, useState } from 'react';
-import { ChatMessage, ChatRoom, Message } from 'types/chat.type';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { MessageStatus, type AckPayload, type ChatMessage, type Message, type PendingMessage } from '@/types/chat.type';
+import { fetcher } from '@/api';
+import type { CursorResponse } from '@/types/common.type';
+import { SocketContext } from '@/contexts/SocketProvider';
+import { useAuthSWRInfinite } from '@/hooks/authSWR';
 
-interface UseMessagesOptions {
-  chatRoom: ChatRoom | null;
+interface UseMessagesParams {
+  chatRoomId: number | undefined;
+  otherUserIds?: string[];
 }
 
-export type UseMessagesReturn = {
-  messages: Message[];
-  newMessages: ChatMessage[];
-  setNewMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
-  isLoading: boolean;
+export interface MessagePayload extends Pick<PendingMessage, 'tempId' | 'content' | 'status' | 'sender'> {}
+
+export interface UseMessagesResult {
+  messages: ChatMessage[];
+  latestReceivedMessage: Message | null;
+  clearLatestReceivedMessage: () => void;
+  //
+  sendMessage: (messagePayload: MessagePayload) => Promise<AckPayload | undefined>;
+  deletePendingMessage: (tempId: string) => void;
+  //
+  setSize: (size: number | ((size: number) => number)) => Promise<CursorResponse<ChatMessage>[] | undefined>;
   isValidating: boolean;
-  isEnd: boolean;
-  setSize: (_size: number | ((_size: number) => number)) => Promise<any[] | undefined>;
-};
+  isCurrentBatchLoaded: boolean;
+  hasNextPage: boolean;
+}
 
-export type MessagePayload =
-  | { content: string; chatRoomId: number; tempMessageId: string; opponentIds?: undefined }
-  | { content: string; opponentIds: string[] | null; tempMessageId: string; chatRoomId?: undefined };
+const LIMIT = 50;
 
-const PAGE_SIZE = 50;
+export default function useMessages({ chatRoomId, otherUserIds }: UseMessagesParams): UseMessagesResult {
+  const { socket } = useContext(SocketContext);
 
-export default function useMessages({ chatRoom }: UseMessagesOptions): UseMessagesReturn {
-  const getKey = (pageIndex: number, previousPageData: any) => {
-    if (!chatRoom || chatRoom?.id === -1) return null;
-    const baseKey = `/chats/${chatRoom.id}/messages`;
-    if (pageIndex === 0 && !previousPageData) return `${baseKey}?pageSize=${PAGE_SIZE}`;
+  const getKey = (pageIndex: number, previousPageData: CursorResponse<ChatMessage> | null) => {
+    if (pageIndex === 0) return `/chats/${chatRoomId}/messages?limit=${LIMIT}`;
 
-    if (previousPageData?.pagination?.hasNextPage && previousPageData.pagination.nextCursor) {
-      const nextCursor = previousPageData.pagination.nextCursor;
-      return `${baseKey}?cursor=${nextCursor}&pageSize=${PAGE_SIZE}`;
+    if (!previousPageData || !previousPageData.pagination?.hasNextPage) {
+      return null;
     }
-    return null;
+
+    const cursor = previousPageData.pagination.nextCursor;
+    if (!cursor) return null;
+
+    return `/chats/${chatRoomId}/messages?cursorId=${cursor.id}&cursorDate=${cursor.date}&limit=${LIMIT}`;
   };
 
-  const { data, isLoading, isValidating, setSize } = useAuthSWRInfinite(getKey, fetcher);
+  const { data, setSize, isValidating, mutate } = useAuthSWRInfinite<CursorResponse<ChatMessage>>(
+    chatRoomId ? getKey : null,
+    fetcher,
+  );
 
-  const messages: Message[] = useMemo(() => (data ? data.flatMap((page) => page.results) : []), [data]);
-  const [newMessages, setNewMessages] = useState<ChatMessage[]>([]);
+  const [latestReceivedMessage, setLatestReceivedMessage] = useState<Message | null>(null);
 
-  const isEnd = useMemo(() => {
-    if (!data) return false;
-    const lastPage = data[data.length - 1];
-    return !lastPage?.pagination?.hasNextPage;
-  }, [data]);
+  const [isCurrentBatchLoaded, setIsCurrentBatchLoaded] = useState(true);
 
-  return { messages, newMessages, setNewMessages, isLoading, isValidating, isEnd, setSize };
+  const messages = useMemo(() => data?.flatMap((pages) => pages.results) ?? [], [data]);
+
+  const hasNextPage = !!data?.[data.length - 1]?.pagination?.hasNextPage;
+
+  const clearLatestReceivedMessage = useCallback(() => setLatestReceivedMessage(null), []);
+
+  const sendMessage = useCallback(
+    (payload: MessagePayload): Promise<AckPayload | undefined> => {
+      if (!socket) return Promise.resolve(undefined);
+
+      const pendingMessage: PendingMessage = {
+        tempId: payload.tempId,
+        content: payload.content,
+        status: payload.status,
+        sender: payload.sender,
+      };
+
+      mutate(
+        (pages) => {
+          if (!pages || pages.length === 0) return pages;
+
+          const [firstPage, ...restPages] = pages;
+          return [{ ...firstPage, results: [pendingMessage, ...firstPage.results] }, ...restPages];
+        },
+        { revalidate: false },
+      );
+
+      return new Promise<AckPayload | undefined>((resolve) => {
+        socket.emit(
+          'chat:send:message',
+          {
+            chatRoomId,
+            otherUserIds,
+            tempId: pendingMessage.tempId,
+            content: pendingMessage.content,
+          },
+          (res: AckPayload) => {
+            const { tempId, message } = res.data;
+
+            if (res.success && message) {
+              mutate(
+                (pages) => {
+                  if (!pages || pages.length === 0) return pages;
+
+                  const [firstPage, ...restPages] = pages;
+                  const updatedResults = firstPage.results.map((msg) =>
+                    'tempId' in msg && msg.tempId === tempId ? message : msg,
+                  );
+
+                  return [{ ...firstPage, results: updatedResults }, ...restPages];
+                },
+                { revalidate: false },
+              );
+            } else if (!res.success && !message) {
+              mutate(
+                (pages) => {
+                  if (!pages || pages.length === 0) return pages;
+
+                  const [firstPage, ...restPages] = pages;
+                  const updatedResults = firstPage.results.map((msg) =>
+                    'tempId' in msg && msg.tempId === tempId ? { ...msg, status: MessageStatus.FAILED } : msg,
+                  );
+                  return [{ ...firstPage, results: updatedResults }, ...restPages];
+                },
+                { revalidate: false },
+              );
+            }
+
+            resolve(res);
+          },
+        );
+      });
+    },
+    [socket, chatRoomId, otherUserIds],
+  );
+
+  const deletePendingMessage = useCallback((tempId: string) => {
+    mutate((pages) => {
+      if (!pages || pages.length === 0) return pages;
+      const [firstPage, ...restPages] = pages;
+
+      const filteredFirstPage = firstPage.results.filter((msg) => 'tempId' in msg && msg.tempId === tempId);
+      return [{ ...firstPage, results: { ...filteredFirstPage } }, ...restPages];
+    });
+  }, []);
+
+  // 채팅방 상대방의 새 메시지 수신 리스너
+  useEffect(() => {
+    if (!socket || !chatRoomId) return;
+
+    const handleNewMessage = (message: Message) => {
+      setLatestReceivedMessage(message);
+
+      mutate((pages) => {
+        if (!pages || pages.length === 0) return pages;
+
+        const [firstPage, ...restPages] = pages;
+        return [{ ...firstPage, results: [message, ...firstPage.results] }, ...restPages];
+      });
+    };
+
+    socket.on('chat:room:message:new', handleNewMessage);
+
+    return () => {
+      socket.off('chat:room:message:new', handleNewMessage);
+    };
+  }, [socket, chatRoomId]);
+
+  return {
+    messages,
+    latestReceivedMessage,
+    clearLatestReceivedMessage,
+    //
+    sendMessage,
+    deletePendingMessage,
+    //
+    setSize,
+    isValidating,
+    hasNextPage,
+    isCurrentBatchLoaded,
+  };
 }

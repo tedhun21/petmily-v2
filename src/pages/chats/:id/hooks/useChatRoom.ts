@@ -1,100 +1,144 @@
-import { useEffect, useState } from 'react';
-
+import { useCallback, useContext, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import dayjs from 'dayjs';
+import { fetcher } from '@/api';
+import { useAuthSWR } from '@/hooks/authSWR';
+import type { ChatMember, ChatReadUpdatePayload, ChatRoom, Message } from '@/types/chat.type';
+import { SocketContext } from '@/contexts/SocketProvider';
+import { useDebounce } from '@/hooks/useDebounce';
 
-import { fetcher } from 'api';
-import { useAuthSWR } from 'hooks/authSWR';
-import { makeOpponentQuery } from 'utils/misc';
-import { ChatMember, ChatRoom } from 'types/chat.type';
-import { removeMessagesByChatRoom } from 'store/newMessageSlice';
-import { User } from 'types/user.type';
-
-interface UseChatRoomOptions {
-  opponentIds?: string[] | null;
-  chatRoomId?: string | null;
-  me: User;
+interface UseChatRoomParams {
+  chatRoomId: number | undefined;
+  otherUserIds?: string[];
 }
 
-export type UseChatRoomReturn = {
-  chatRoom: ChatRoom | null;
-  setChatRoom: React.Dispatch<React.SetStateAction<ChatRoom | null>>;
-  meMember: ChatMember | undefined;
-  otherMembers: ChatMember[] | undefined;
-};
+export interface UseChatRoomReturn {
+  chatRoom?: ChatRoom | null;
+  meMember?: ChatMember | null;
+  otherMembers?: ChatMember[] | null;
+  markMessageAsRead: (message: Message) => void;
+}
 
-// 채팅방 가져오기
-export default function useChatRoom({ opponentIds, chatRoomId, me }: UseChatRoomOptions): UseChatRoomReturn {
+// ChatRoom 관리
+export default function useChatRoom({ chatRoomId, otherUserIds }: UseChatRoomParams) {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const { socket } = useContext(SocketContext);
 
-  const [chatRoom, setChatRoom] = useState<ChatRoom | null>(null);
+  const lastMarkedMessageRef = useRef<{ id: number; createdAt: string } | null>(null);
 
-  const meMember: ChatMember | undefined = chatRoom?.chatMembers.meMember ?? undefined;
-  const otherMembers: ChatMember[] | undefined = chatRoom?.chatMembers.otherMembers ?? undefined;
+  const chatRoomKey = chatRoomId
+    ? `/chats/${chatRoomId}`
+    : otherUserIds?.length
+      ? `/chats/get-or-create?${otherUserIds.map((id) => `otherUserIds=${encodeURIComponent(id)}`).join('&')}`
+      : null;
 
-  // 채팅방 데이터 페칭
-  // 기존 채팅방 ID로 조회
-  const { data: byId } = useAuthSWR(chatRoomId ? `/chats/${chatRoomId}` : null, fetcher);
+  const { data: chatRoom, mutate } = useAuthSWR<ChatRoom>(chatRoomKey, fetcher, {
+    shouldRetryOnError: false,
+    keepPreviousData: true,
+  });
 
-  // opponentIds 기반으로 조회 (chatRoomId 없을 경우)
-  const { data: byUsers } = useAuthSWR(
-    !chatRoomId && (opponentIds?.length ?? 0) > 0 ? `/chats/by-users?${makeOpponentQuery(opponentIds ?? [])}` : null,
-    fetcher,
-  );
+  const meMember = chatRoom?.chatMembers?.meMember;
+  const otherMembers = chatRoom?.chatMembers?.otherMembers;
 
-  // 채팅방 데이터 세팅 (기존 방 or opponent 기반 조회 결과)
-  useEffect(() => {
-    // 1 . chatRoomId로 채팅방을 찾은 경우
-    if (byId) {
-      setChatRoom(byId);
-      return;
-    }
+  const emitReadStatus = useCallback(
+    (message: Pick<Message, 'id' | 'createdAt'>) => {
+      if (!chatRoomId || !socket) return;
 
-    // 2. opponentIds로 채팅방을 찾은 경우
-    if (byUsers) {
-      navigate(`/chats/${byUsers.id}`, { replace: true });
-
-      setChatRoom(byUsers);
-    }
-
-    if (me && !chatRoomId && opponentIds && opponentIds.length > 0) {
-      const tempChatRoom: ChatRoom = {
-        id: -1,
-        lastMessage: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        chatMembers: {
-          meMember: {
-            id: -1,
-            unreadCount: 0,
-            lastReadMessage: null,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            user: {
-              id: me.id,
-              role: me.role,
-              nickname: me.nickname,
-              photo: me.photo,
-            },
-          },
-          otherMembers: [],
-        },
+      const payload = {
+        chatRoomId,
+        lastReadMessageId: message.id,
+        lastReadMessageCreatedAt: message.createdAt,
       };
 
-      setChatRoom(tempChatRoom);
-    }
-  }, [byId, byUsers]);
+      socket.emit('chat:room:read', payload);
+    },
+    [socket, chatRoomId],
+  );
 
-  // 컴포넌트 언마운트 또는 채팅방 변경 시 새 메시지 초기화
-  // 채팅방을 나가거나 다른 채팅방으로 이동할 때, 이전 채팅방의 새 메시지를 Redux store에서 정리
+  const { debouncedCallback: debouncedEmitReadStatus } = useDebounce(emitReadStatus, 100);
+
+  const markMessageAsRead = useCallback(
+    (message: Message) => {
+      const lastMarked = lastMarkedMessageRef.current;
+
+      // 들어온게 ref에 기록된거보다 이전이면
+      if (lastMarked && !dayjs(message.createdAt).isAfter(dayjs(lastMarked.createdAt))) {
+        return;
+      }
+
+      lastMarkedMessageRef.current = { id: message.id, createdAt: message.createdAt };
+
+      // 메시지가 실제로 최신일 경우에만 debounced 호출
+      debouncedEmitReadStatus(message);
+    },
+    [debouncedEmitReadStatus],
+  );
+
   useEffect(() => {
+    if (chatRoom?.id) {
+      navigate(`/chats/${chatRoom.id}`, { replace: true });
+    }
+  }, [chatRoom?.id, navigate]);
+
+  // socket chatRoom 입장/퇴장
+  useEffect(() => {
+    if (!socket || !chatRoomId) return;
+
+    const joinRoom = () => {
+      socket.emit('chat:room:join', { chatRoomId });
+    };
+
+    if (socket.connected) {
+      joinRoom();
+    } else {
+      socket.once('connect', joinRoom);
+    }
+
     return () => {
-      if (chatRoom?.id) {
-        dispatch(removeMessagesByChatRoom(chatRoom.id));
+      socket.off('connect', joinRoom);
+
+      if (socket.connected) {
+        socket.emit('chat:room:leave', { chatRoomId });
       }
     };
-  }, [chatRoom?.id]);
+  }, [socket, chatRoomId]);
 
-  return { chatRoom, setChatRoom, meMember, otherMembers };
+  // 읽음 상태 수신
+  useEffect(() => {
+    if (!socket || !chatRoomId) return;
+
+    const updateMemberRead = (payload: ChatReadUpdatePayload) => {
+      const { readBy, lastReadMessageId, lastReadMessageCreatedAt } = payload;
+
+      mutate(
+        (prev) => {
+          if (!prev) return prev;
+
+          const lastReadMessage = {
+            id: lastReadMessageId,
+            createdAt: lastReadMessageCreatedAt,
+          };
+
+          return {
+            ...prev,
+            chatMembers: {
+              ...prev.chatMembers,
+              otherMembers: prev.chatMembers.otherMembers.map((member) =>
+                member.user.id === readBy ? { ...member, lastReadMessage } : member,
+              ),
+            },
+          };
+        },
+        { revalidate: false },
+      );
+    };
+
+    socket.on('chat:room:read:update', updateMemberRead);
+
+    return () => {
+      socket.off('chat:room:read:update', updateMemberRead);
+    };
+  }, [socket, chatRoomId]);
+
+  return { chatRoom, meMember, otherMembers, markMessageAsRead };
 }

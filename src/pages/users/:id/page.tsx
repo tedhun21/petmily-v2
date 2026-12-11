@@ -1,100 +1,166 @@
-import { useParams } from 'react-router-dom';
-
-import styled from 'styled-components';
-
-import { useAuthSWR } from 'hooks/authSWR';
-import { fetcher } from 'api';
-import { BlueLink, BottomFixed, Divider, Float } from 'styles/commonStyle';
-
-import BackHeader from '@components/headers/BackHeader';
+import { Link, useParams } from 'react-router-dom';
+import useSWR from 'swr';
+import { deleter, fetcher, poster } from '@/api';
+import { Divider } from '@/styles/commonStyle';
 import UserBasicInfo from './component/UserBasicInfo';
-import PetsitterCapabilities from './component/PetsitterCapabilities';
-import PawAndMessage from './component/PawAndMessage';
+import PetsitterInfo from './component/PetsitterInfo';
 import PetsitterReviews from './component/PetsitterReviews';
-import { UserRole } from 'types/user.type';
+import { UserRole } from '@/types/user.type';
+import Header from '@/components/headers/Header';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import BottomCTA from '@/components/ui/layout/BottomCTA/BottomCTA';
+import { BackButton } from '@/components/ui/atoms/Button/Buttons';
+import Button from '@/components/ui/atoms/Button/Button';
+import { useAuthSWR, useAuthSWRMutation } from '@/hooks/authSWR';
+import { toast } from '@/components/toast/toast';
+import Spinner from '@/components/Spinner';
+import Text from '@/components/ui/atoms/Text/Text';
+import { PawPrint, Send } from 'lucide-react';
+import { Progress } from '@/components/ui';
 
 export default function ProfilePage() {
-  const { nickname } = useParams();
+  const { id } = useParams();
 
-  // 유저 정보 가져오기
-  const { data: userData } = useAuthSWR(`/users?q=${nickname}`, fetcher);
-  console.log('🚀 ~ ProfilePage ~ userData:', userData);
+  const { data: user } = useSWR(id ? `/users/${id}` : null, fetcher);
+
+  const { isLoading, data: paw, mutate } = useAuthSWR(user?.id ? `/paws/status/${user.id}` : null, fetcher);
+
+  const { isMutating: isCreateMutating, trigger: createPawTrigger } = useAuthSWRMutation(
+    user?.id ? `/paws` : null,
+    poster,
+    {
+      onSuccess: () => {
+        toast.success('paw');
+      },
+    },
+  );
+  const { isMutating: isDeleteMutating, trigger: deletePawTrigger } = useAuthSWRMutation(
+    user?.id && paw?.isPaw && paw?.id ? `/paws/${paw.id}` : null,
+    deleter,
+    {
+      onSuccess: () => {
+        toast.success('unpaw');
+      },
+    },
+  );
+
+  const handlePaw = async () => {
+    if (!user?.id) return;
+
+    if (paw.isPaw) {
+      await deletePawTrigger({ id: paw.id });
+    } else {
+      await createPawTrigger({ receiverId: user.id });
+    }
+
+    mutate();
+  };
+
+  const distribution = user?.petsitterProfile?.distribution ?? [];
+  const distributionTotal = distribution.reduce((total: number, { count }: { count: number }) => total + count, 0);
+  const progressMax = distributionTotal || 1;
 
   return (
-    <div>
-      {/* 예약하러가기 */}
-      <BackHeader title={nickname} />
+    <>
+      <Header>
+        <Header.Left>
+          <BackButton />
+        </Header.Left>
+        <Header.Center>프로필</Header.Center>
+      </Header>
 
-      <Main>
-        {/* 유저의 기본정보 */}
-        <UserBasicInfo
-          role={userData?.role}
-          nickname={userData?.nickname}
-          photo={userData?.photo}
-          body={userData?.body}
-          star={userData?.star}
-          reviewCount={userData?.reviewCount}
-        />
+      <Box as="main" $p="lg">
+        <Flex $dir="col" $gap="xl">
+          <UserBasicInfo user={user} />
 
-        <PawAndMessage userId={userData?.id} />
+          <Flex
+            $gap="lg"
+            css={{
+              '> *': {
+                flex: 1,
+              },
+            }}
+          >
+            <Button onClick={handlePaw} variant="accent">
+              {isLoading || isCreateMutating || isDeleteMutating ? (
+                <Spinner />
+              ) : paw?.id ? (
+                <Flex $align="center" $gap="sm">
+                  <Text $size="lg" $color="inherit">
+                    unpaw
+                  </Text>
+                  <PawPrint size={24} />
+                </Flex>
+              ) : (
+                <Flex $align="center" $gap="sm">
+                  <Text $size="lg" $color="inherit">
+                    paw
+                  </Text>
+                  <PawPrint size={24} fill="currentColor" />
+                </Flex>
+              )}
+            </Button>
+            <Button variant="default" asChild>
+              <Link to={`/chats/temp?otherUserIds=${user?.id}`}>
+                <Flex $align="center" $gap="sm">
+                  <Text $size="lg" $color="inherit">
+                    message
+                  </Text>
+                  <Send />
+                </Flex>
+              </Link>
+            </Button>
+          </Flex>
 
-        <Divider />
+          <Divider />
 
-        {/* 펫시터의 가능 */}
-        <PetsitterCapabilities
-          possiblePetSpecies={userData?.possiblePetSpecies}
-          possibleDays={userData?.possibleDays}
-          possibleStartTime={userData?.possibleStartTime}
-          possibleEndTime={userData?.possibleEndTime}
-          possibleLocations={userData?.possibleLocations}
-        />
+          {user?.role === UserRole.PETSITTER && <PetsitterInfo petsitter={user.petsitterProfile} />}
 
-        <Divider />
+          <Divider />
 
-        <PetsitterReviews nickname={userData?.nickname} />
+          <div>
+            {[...distribution]
+              .sort((a, b) => b.star - a.star)
+              .map(({ star, count }) => (
+                <div key={star}>
+                  <div>
+                    <Text>{star}</Text>
+                    <Progress.Root
+                      value={count}
+                      max={progressMax}
+                      style={{
+                        height: 8,
+                        overflow: 'hidden',
+                        borderRadius: 9999,
+                        background: '#e5e5e5',
+                      }}
+                    >
+                      <Progress.Indicator
+                        style={{
+                          display: 'block',
+                          width: `${(count / progressMax) * 100}%`,
+                          height: '100%',
+                          background: '#279eff',
+                          transition: 'width 200ms ease',
+                        }}
+                      />
+                    </Progress.Root>
+                  </div>
+                </div>
+              ))}
+          </div>
 
-        {/* {showDate && <PossibleDate petsitter={userData} />} */}
-      </Main>
-      {userData?.role === UserRole.PETSITTER && (
-        <BottomFixed>
-          <FloatingContainer>
-            <CustomLink to={`/book?petsitter=${userData?.id}`}>예약하러가기</CustomLink>
-          </FloatingContainer>
-        </BottomFixed>
+          {user?.role === UserRole.PETSITTER && <PetsitterReviews id={user.id} />}
+        </Flex>
+      </Box>
+      {user?.role === UserRole.PETSITTER && (
+        <BottomCTA>
+          <Button variant="accent" size="xl" fullWidth asChild>
+            <Link to={`/users/${user?.id}/book`}>예약하기</Link>
+          </Button>
+        </BottomCTA>
       )}
-    </div>
+    </>
   );
 }
-
-const Main = styled.main`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 20px;
-`;
-
-const CustomLink = styled(BlueLink)`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  padding: 20px;
-
-  color: ${({ theme }) => theme.text.white};
-  background-color: ${({ theme }) => theme.background.box.blue.primary};
-
-  &:hover {
-    background-color: ${({ theme }) => theme.background.box.blue.hover};
-  }
-
-  &:active {
-    background-color: ${({ theme }) => theme.background.box.blue.active};
-    box-shadow: ${({ theme }) => theme.shadow.inset};
-  }
-`;
-
-const FloatingContainer = styled(Float)`
-  bottom: 0;
-  width: 100%;
-  padding: 20px;
-`;

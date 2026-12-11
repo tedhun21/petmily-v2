@@ -1,8 +1,10 @@
 import { useFormContext } from 'react-hook-form';
-import styled from 'styled-components';
+import styled from '@emotion/styled';
 
-import { ImageCentered, RoundedImageWrapper } from 'styles/commonStyle';
-import { Pet, PetSpecies } from 'types/pet.type';
+import { ImageCentered, ImageWrapper } from '@/styles/commonStyle';
+import { type Pet, PetSpecies } from '@/types/pet.type';
+import Flex from '@/components/ui/Flex';
+import { Check } from 'lucide-react';
 
 interface PetItemProps {
   pet: Pet;
@@ -10,68 +12,65 @@ interface PetItemProps {
 
 export default function PetItem({ pet }: PetItemProps) {
   const { setValue, watch } = useFormContext();
-  const checkedPets = watch('checkedPets') || [];
+  const petIds = watch('petIds') || [];
 
-  const isChecked = checkedPets.some((item: Pet) => item.id === pet.id);
+  const isChecked = petIds.includes(pet.id);
 
   const handleCheckChange = () => {
     if (isChecked) {
-      const updatedCheckedPets = checkedPets.filter((item: Pet) => item.id !== pet.id);
-      setValue('checkedPets', updatedCheckedPets);
+      const updatedPetIds = petIds.filter((id: number) => id !== pet.id);
+      setValue('petIds', updatedPetIds);
     } else {
-      setValue('checkedPets', [...checkedPets, pet]);
+      setValue('petIds', [...petIds, pet.id]);
     }
   };
 
   return (
-    <Item onClick={handleCheckChange}>
-      <PetImage $isChecked={isChecked}>
-        <ImageCentered
-          src={
-            pet.photo
-              ? `${pet.photo}`
-              : pet.species === PetSpecies.DOG
-                ? '/imgs/DogProfile.png'
-                : pet.species === PetSpecies.CAT
-                  ? '/imgs/CatProfile.png'
-                  : undefined
-          }
-          alt="pet_photo"
-        />
-      </PetImage>
+    <Flex $dir="col" $align="center" $gap="sm">
+      <button type="button" onClick={handleCheckChange} css={{ position: 'relative', backgroundColor: 'transparent' }}>
+        <PetImageWrapper $isChecked={isChecked}>
+          <ImageCentered
+            src={
+              pet.photo
+                ? `${pet.photo}`
+                : pet.species === PetSpecies.DOG
+                  ? '/imgs/dog-profile.webp'
+                  : pet.species === PetSpecies.CAT
+                    ? '/imgs/cat-profile.webp'
+                    : '/imgs/Pet.svg'
+            }
+            alt="pet_photo"
+          />
+        </PetImageWrapper>
+
+        <Checked $isChecked={isChecked}>
+          <Check size="16px" />
+        </Checked>
+      </button>
       <span>{pet.name}</span>
-      {isChecked ? <Check $isChecked={isChecked}>✓</Check> : null}
-    </Item>
+    </Flex>
   );
 }
 
-const Item = styled.li`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  gap: 8px;
-  cursor: pointer;
-`;
-
-const PetImage = styled(RoundedImageWrapper)<{ $isChecked: boolean }>`
+const PetImageWrapper = styled(ImageWrapper)<{ $isChecked: boolean }>`
   width: 80px;
   height: 80px;
-  transform: ${({ $isChecked }) => ($isChecked ? 'brightness(1.05)' : 'brightness(1)')};
-  transition: transform 0.3s ease-in-out;
+  transform: ${({ $isChecked }) => ($isChecked ? 'scale(1.05)' : 'scale(1)')};
+  transition: transform 0.2s ease-in-out;
 `;
 
-const Check = styled.div<{ $isChecked: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
+const Checked = styled.div<{ $isChecked: boolean }>`
   position: absolute;
   top: 0;
   right: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background-color: ${({ theme }) => theme.background.highlight};
-  opacity: ${({ $isChecked }) => ($isChecked ? 1 : 0)};
-  transform: ${({ $isChecked }) => ($isChecked ? 'scale(1)' : 'scale(0.5)')};
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: ${({ theme }) => theme.space['xl']};
+  height: ${({ theme }) => theme.space['xl']};
+  background-color: ${({ theme }) => theme.colors.background.accent};
+  border-radius: ${({ theme }) => theme.radius.full};
+  transform: ${({ $isChecked }) => ($isChecked ? 'scale(1)' : 'scale(0)')};
+  transition: transform 0.2s ease-in-out;
+  color: ${({ theme }) => theme.colors.text.white};
 `;

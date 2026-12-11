@@ -1,54 +1,67 @@
-import { useEffect, useRef } from 'react';
-
-import { Link } from 'react-router-dom';
-
-import styled from 'styled-components';
-import { useInView } from 'framer-motion';
-
-import { CenterContainer } from 'styles/commonStyle';
-
-import { useAuthSWRInfinite } from 'hooks/authSWR';
+import { useEffect } from 'react';
+import styled from '@emotion/styled';
+import { useInView } from 'react-intersection-observer';
+import { useAuthSWRInfinite } from '@/hooks/authSWR';
 import PetmilyCard from './PetmilyCard';
-import { fetcher } from 'api';
-import Loading from '@components/Loading';
-import { Pet } from 'types/pet.type';
+import { fetcher } from '@/api';
+import Spinner from '@/components/Spinner';
+import type { Pet } from '@/types/pet.type';
+import type { OffsetResponse } from '@/types/common.type';
+import Flex from '@/components/ui/Flex';
+import Button from '@/components/ui/atoms/Button/Button';
+import { Link } from 'react-router-dom';
+import { PetmilyCardSkeleton } from './PetmilyCardSkeleton';
+
+const LIMIT = 5;
 
 export default function MyPetContainer() {
-  const ref = useRef(null);
-  const isInView = useInView(ref);
-  const pageSize = 6;
+  const { ref, inView } = useInView();
 
-  const getKey = (pageIndex: number, previousPageData: any) => {
-    if (previousPageData && !previousPageData.length) return null;
-    return `/pets?page=${pageIndex + 1}&pageSize=${pageSize}`;
+  const getKey = (pageIndex: number, previousPageData: OffsetResponse<Pet> | null) => {
+    if (previousPageData && !previousPageData.results.length) return null;
+    return `/pets?page=${pageIndex + 1}&limit=${LIMIT}`;
   };
 
-  const { data, size, setSize, isLoading } = useAuthSWRInfinite(getKey, fetcher);
+  const { data, setSize, isLoading, isValidating, error } = useAuthSWRInfinite(getKey, fetcher);
 
   const isEmpty = data?.[0]?.results?.length === 0;
-  const isEnd = data && data[data.length - 1]?.results?.length < pageSize;
+
+  const lastPage = data?.[data.length - 1];
+  const isEnd = lastPage?.pagination ? lastPage.pagination.page >= lastPage.pagination.totalPages : false;
 
   useEffect(() => {
-    if (isInView) {
-      setSize(size + 1);
+    if (inView && !isEnd && !isValidating && !error) {
+      setSize((prev) => prev + 1);
     }
-  }, [isInView]);
+  }, [inView, setSize, isEnd, isValidating, error]);
+
+  if (error) {
+    return (
+      <Flex $justify="center" $align="center">
+        <span>데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span>
+      </Flex>
+    );
+  }
 
   if (isLoading) {
     return (
-      <CenterContainer>
-        <Loading color="#279EFF" />
-      </CenterContainer>
+      <CardContainer>
+        {Array.from({ length: LIMIT }).map((_, index) => (
+          <PetmilyCardSkeleton key={index} />
+        ))}
+      </CardContainer>
     );
   }
 
   if (isEmpty) {
     return (
-      <NoPetsContainer>
-        <div>등록된 펫밀리가 없습니다.</div>
-        <div>프로필을 등록하면 빠른 예약이 가능해요!</div>
-        <StyledLink to="/me/register">등록하러 가기</StyledLink>
-      </NoPetsContainer>
+      <Flex $dir="col" $align="center">
+        <span>등록된 펫밀리가 없습니다.</span>
+        <span>프로필을 등록하면 빠른 예약이 가능해요!</span>
+        <Button asChild>
+          <Link to="/me/register">등록 하기</Link>
+        </Button>
+      </Flex>
     );
   }
 
@@ -56,12 +69,12 @@ export default function MyPetContainer() {
     <CardContainer>
       {data &&
         Array.isArray(data) &&
-        data?.map((page: any) => page?.results.map((pet: Pet) => <PetmilyCard key={pet.id} pet={pet} />))}
+        data?.map((page) => page?.results.map((pet: Pet) => <PetmilyCard key={pet.id} pet={pet} />))}
 
       {!isEnd && (
-        <CenterContainer ref={ref}>
-          <Loading color="#279EFF" />
-        </CenterContainer>
+        <Flex ref={ref} $justify="center" $align="center">
+          <Spinner color="#279EFF" />
+        </Flex>
       )}
     </CardContainer>
   );
@@ -70,41 +83,6 @@ export default function MyPetContainer() {
 const CardContainer = styled.ul`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-gap: 12px;
+  grid-gap: ${({ theme }) => theme.space.md};
   width: 100%;
-`;
-
-// 반려동물이 없을 때
-const NoPetsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-
-  & > div {
-    margin-bottom: 30px;
-  }
-`;
-
-const StyledLink = styled(Link)`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border-radius: ${({ theme }) => theme.radius.normal};
-  color: white;
-  background-color: ${({ theme }) => theme.background.box.blue.primary};
-
-  &:hover {
-    background-color: ${({ theme }) => theme.background.box.blue.hover};
-  }
-
-  &:active {
-    background-color: ${({ theme }) => theme.background.box.blue.active};
-    box-shadow: ${({ theme }) => theme.shadow.inset};
-  }
-
-  > span {
-    color: inherit;
-  }
 `;

@@ -1,32 +1,24 @@
-import styled from 'styled-components';
-
-import { Texts18h27 } from 'styles/commonStyle';
-import MyPetsitterSettings from './MyPetistterSetting';
+import MyPetsitterSettings from './MyPetsitterSetting';
 import MySchedule from './MySchedule';
-import { User } from 'types/user.type';
+import type { Petsitter } from '@/types/user.type';
+import Text from '@/components/ui/atoms/Text/Text';
 
 interface MyPetsitterProfileProps {
-  me: User;
+  petsitter: Petsitter;
 }
 
-export default function MyPetsitterProfile({ me }: MyPetsitterProfileProps) {
+export default function MyPetsitterProfile({ petsitter }: MyPetsitterProfileProps) {
   return (
-    <PetsitterContainer>
+    <>
       <article>
-        <Texts18h27>나의 설정</Texts18h27>
-        <MyPetsitterSettings petsitter={me} />
+        <Text $size="lg">나의 설정</Text>
+        <MyPetsitterSettings petsitter={petsitter} />
       </article>
 
       <article>
-        <Texts18h27>나의 스케쥴</Texts18h27>
+        <Text $size="lg">나의 스케쥴</Text>
         <MySchedule />
       </article>
-    </PetsitterContainer>
+    </>
   );
 }
-
-const PetsitterContainer = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-`;

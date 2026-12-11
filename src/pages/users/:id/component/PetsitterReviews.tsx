@@ -1,101 +1,127 @@
-import styled from 'styled-components';
-import { fetcher } from 'api';
-import { ImageCentered, RoundedImageWrapper, Row, Texts12h18, Title } from 'styles/commonStyle';
-import ReadOnlyRating from '@components/ReadOnlyRating';
-
-import useSWR from 'swr';
-import { dateAgo } from 'utils/date';
-import { Review } from 'types/review.type';
+import styled from '@emotion/styled';
+import { fetcher } from '@/api';
+import { ImageCentered, ImageWrapper } from '@/styles/commonStyle';
+import { dateAgo } from '@/utils/date';
+import type { Review } from '@/types/review.type';
 import { Swiper, SwiperSlide } from 'swiper/react';
+import 'swiper/css';
+import Text from '@/components/ui/atoms/Text/Text';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import type { OffsetResponse } from '@/types/common.type';
+import { useEffect, useMemo } from 'react';
+import { useInView } from 'react-intersection-observer';
+import useSWRInfinite from 'swr/infinite';
+import Spinner from '@/components/Spinner';
 
-interface ReviewsProps {
-  nickname?: string;
+const LIMIT = 6;
+
+interface IProps {
+  id?: string | null;
 }
 
-export default function PetsitterReviews({ nickname }: ReviewsProps) {
-  const { data } = useSWR(`/reviews/petsitter/${nickname}?page=1&pageSize=6`, fetcher);
+export default function PetsitterReviews({ id: petsitterUserId }: IProps) {
+  const { ref, inView } = useInView();
+
+  const getKey = (pageIndex: number, previousPageData: OffsetResponse<Review> | null) => {
+    if (!petsitterUserId) return null;
+
+    if (previousPageData && !previousPageData.results.length) return null;
+
+    return `/reviews/petsitters/${petsitterUserId}?page=${pageIndex + 1}&limit=${LIMIT}`;
+  };
+
+  const { isLoading, data, setSize, isValidating, error } = useSWRInfinite(getKey, fetcher);
+
+  const isEmpty = data?.[0]?.results?.length === 0;
+  const lastPage = data?.[data.length - 1];
+  const isEnd = lastPage?.pagination ? lastPage.pagination.page >= lastPage.pagination.totalPages : false;
+
+  const reviews = useMemo(() => {
+    return data ? data.flatMap((page) => page.results ?? []) : [];
+  }, [data]);
+
+  useEffect(() => {
+    if (inView && !isEnd && !isValidating && !error) {
+      setSize((prev) => prev + 1);
+    }
+  }, [inView, isEnd, isValidating, error, setSize]);
+
+  if (isLoading) {
+    return (
+      <Flex>
+        <Spinner />
+      </Flex>
+    );
+  }
+
+  if (!isLoading && isEmpty) {
+    return (
+      <Flex>
+        <Text>아직 등록된 리뷰가 없습니다.</Text>
+      </Flex>
+    );
+  }
 
   return (
-    <Section>
-      <ReviewTitle>
-        <Title>후기</Title>
-        <span>{data?.pagination.total} 개</span>
-      </ReviewTitle>
+    <Box as="section" $w="100%">
+      <Flex $dir="col">
+        <Flex $align="center" $gap="sm">
+          <Text $size="lg">리뷰</Text>
+          {/* <span>{data?.pagination.total ?? 0} 개</span> */}
+        </Flex>
 
-      <StyledSwiper slidesPerView={1.2}>
-        {data &&
-          data.results.map((review: Review) => (
+        <Swiper slidesPerView={1.2} spaceBetween={8} css={{ width: '100%' }}>
+          {reviews.map((review: Review) => (
             <SwiperSlide key={review.id}>
-              <ReviewCard>
-                <div>
-                  <UserWrapper>
-                    <UserImage>
-                      <ImageCentered
-                        src={
-                          review.reservation.client.photo
-                            ? review.reservation.client.photo
-                            : '/imgs/DefaultUserProfile.jpg'
-                        }
-                      />
-                    </UserImage>
-                    <span>{review.reservation.client.nickname}</span>
-                  </UserWrapper>
-                  <StarWrapper>
-                    <ReadOnlyRating size="12px" value={review.star} />
-                    <span>·</span>
-                    <Texts12h18>{dateAgo(review.createdAt)}</Texts12h18>
-                  </StarWrapper>
-                  <p>{review.body}</p>
-                </div>
+              <Box as="li" $p="lg" $br="md" $bg="default">
+                <Flex $justify="between">
+                  <div>
+                    <Flex $align="center" $gap="sm">
+                      <UserImageWrapper>
+                        <ImageCentered src={review.reservation.clientUser?.photo ?? '/imgs/user-profile.webp'} />
+                      </UserImageWrapper>
+                      <span>{review.reservation.clientUser?.nickname}</span>
+                    </Flex>
+                    <Flex $align="center" $gap="xs">
+                      {/* TODO */}
+                      {/* <ReadOnlyRating size="12px" value={review.star} /> */}
+                      <span>·</span>
+                      <Text $size="xs">{dateAgo(review.createdAt)}</Text>
+                    </Flex>
+                    <p>{review.body}</p>
+                  </div>
 
-                <div style={{ width: '80px', height: '80px', overflow: 'hidden', position: 'relative' }}>
-                  <ImageCentered src={review.photos?.[0]} alt="review_photos" />
-                </div>
-              </ReviewCard>
+                  <div
+                    style={{
+                      width: '80px',
+                      height: '80px',
+                      overflow: 'hidden',
+                      position: 'relative',
+                    }}
+                  >
+                    <ImageCentered src={review.photos?.[0]} alt="review_photos" />
+                  </div>
+                </Flex>
+              </Box>
             </SwiperSlide>
           ))}
-      </StyledSwiper>
-    </Section>
+
+          {!isEnd && (
+            <SwiperSlide>
+              <div ref={ref}>
+                <Spinner />
+              </div>
+            </SwiperSlide>
+          )}
+        </Swiper>
+      </Flex>
+    </Box>
   );
 }
 
-const Section = styled.section`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 16px;
-`;
-
-const ReviewTitle = styled(Row)`
-  align-items: center;
-  gap: 8px;
-`;
-
-const StyledSwiper = styled(Swiper)`
-  width: 100%;
-`;
-
-const ReviewCard = styled.li`
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  padding: 16px;
-
-  border-radius: ${({ theme }) => theme.radius.normal};
-  background-color: ${({ theme }) => theme.background.secondary};
-`;
-
-const UserWrapper = styled(Row)`
-  align-items: center;
-  gap: 8px;
-`;
-
-const UserImage = styled(RoundedImageWrapper)`
+const UserImageWrapper = styled(ImageWrapper)`
   width: 40px;
   height: 40px;
-`;
-
-const StarWrapper = styled(Row)`
-  align-items: center;
-  gap: 4px;
+  border-radius: ${({ theme }) => theme.radius.md};
 `;

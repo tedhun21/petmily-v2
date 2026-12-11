@@ -1,16 +1,16 @@
 import dayjs, { Dayjs } from 'dayjs';
-
 import 'dayjs/locale/ko';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import isBetween from 'dayjs/plugin/isBetween';
-import { ChatMessage } from 'types/chat.type';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 
-// Day.js 플러그인 확장 미 ㅊ로케일 설정
+// Day.js 플러그인 확장 로케일 설정
 dayjs.extend(relativeTime);
 dayjs.extend(updateLocale);
 dayjs.extend(isBetween);
 dayjs.locale('ko');
+dayjs.extend(customParseFormat);
 
 // 오전/오후 한글 표기
 dayjs.updateLocale('ko', {
@@ -25,32 +25,29 @@ export const dateFormat = (date: string) => {
   return { year, month, day };
 };
 
-/** 요일(월, 화, ...) 반환 */
-export const dayFormat = (date: string) => {
-  return dayjs(date).locale('ko').format('ddd');
-};
-
 /** 시간 범위 문자열 반환 (예 "10:00 ~ 17:00") */
-export const timeRange = (start: string | null, end: string | null) => {
+export const timeRange = (start: string | null, end: string | null, showMeridiem = false) => {
   if (!start || !end) {
     return null;
   }
 
-  const parseFormat = (time: string) => (time.includes(':') && time.split(':').length === 3 ? 'HH:mm:ss' : 'HH:mm');
+  const parseFormat = (time: string) => (time.split(':').length === 3 ? 'HH:mm:ss' : 'HH:mm');
 
-  const formattedStart = dayjs(start, parseFormat(start)).format('HH:mm');
-  const formattedEnd = dayjs(end, parseFormat(end)).format('HH:mm');
+  // dayjs(문자열, 형식)으로 파싱
+  const format = showMeridiem ? 'A h:mm' : 'HH:mm';
+  const formattedStart = dayjs(start, parseFormat(start)).format(format);
+  const formattedEnd = dayjs(end, parseFormat(end)).format(format);
 
   return `${formattedStart} ~ ${formattedEnd}`;
 };
 
-/** "몇 년 전", "며칠 전" e등의 상대 시간 반환 */
+/** "몇 년 전", "며칠 전" 등의 상대 시간 반환 */
 export const dateAgo = (date: string) => {
   const target = dayjs(date);
   return target.isValid() ? target.from(dayjs()) : 'Invalid date';
 };
 
-/** 채팅 리스트에서 업데이트 시간 표기 */
+/** 채팅방 리스트에서 업데이트 시간 표기 */
 export const updatedAtAgo = (date: string) => {
   if (!date) return null;
 
@@ -114,62 +111,6 @@ export function formatToLocaleAMPM(dateString: string) {
   return dayjs(dateString).locale('ko').format('A h:mm');
 }
 
-/** 발신자 프로필 사진 표시 여부 */
-export const shouldShowSenderPhoto = (current: ChatMessage, previous?: ChatMessage) => {
-  if (!previous) return true;
-
-  // 1. 이전 메시지와 같은 '분'이 아닐 때 O
-  const isSameMinute = dayjs(current.createdAt).isSame(previous.createdAt, 'minute');
-  // 2. 이전 메시지와 같은 유저가 아닐 때 O
-  const isSameSender = current.sender?.id === previous.sender?.id;
-
-  return !(isSameMinute && isSameSender);
-};
-
-/** 닉네임 표시 여부 */
-export const shouldShowNickname = (current: ChatMessage, previous?: ChatMessage, next?: ChatMessage) => {
-  // 이전 메세지가 없을 경우
-  if (!previous) return true;
-
-  // 1. 이전 메시지와 다른 유저일 때 O
-  const isDifferentSender = current.sender?.id !== previous.sender?.id;
-
-  // 2. 요일에 첫번째 일 때 O
-  const isFirstOfDay = !dayjs(current.createdAt).isSame(previous.createdAt, 'day');
-
-  // 3. 이전 메시지와 '분'이 다를 때 O
-  const isDifferentMinute = !dayjs(current.createdAt).isSame(previous.createdAt, 'minute');
-
-  return isDifferentSender || isFirstOfDay || isDifferentMinute;
-};
-
-/** 시간 표시 여부 */
-export const shouldShowTime = (current: ChatMessage, previous?: ChatMessage, next?: ChatMessage) => {
-  // 이전 '분' 같으면 O
-  const isSameMinutePrev = previous && dayjs(current.createdAt).isSame(previous.createdAt, 'minute');
-  // 이전 '유저' 같으면 X
-  const isSameSenderPrev = previous && current.sender?.id === previous.sender?.id;
-
-  // 다음 '분'과 같으면 X
-  const isSameMinuteNext = next && dayjs(current.createdAt).isSame(previous?.createdAt, 'minute');
-  // 다음 유저와 같으면 X
-  const isSameSenderNext = next && current.sender?.id === next.sender?.id;
-
-  // 이전 메시지와 분은 같지만, 발신자가 다르면 => 시간 표시
-  if (isSameMinutePrev && !isSameSenderPrev) return true;
-
-  // 다음 메시지와 분·발신자가 모두 같으면 => 시간 표시 안 함
-  if (isSameMinuteNext && isSameSenderNext) return false;
-
-  // 그 외에는 시간 표시
-  return true;
-};
-
-/** 날짜 구분선 표시 여부 */
-export const shouldShowDateDivider = (current: ChatMessage, previous?: ChatMessage) => {
-  return !previous || !dayjs(current.createdAt).isSame(previous?.createdAt, 'day');
-};
-
 /** 시간 옵션 리스트 생성 (08:00 ~ 21:30, 30분 간격) */
 export const timeOptions = (): string[] => {
   const times: string[] = [];
@@ -178,4 +119,18 @@ export const timeOptions = (): string[] => {
     times.push(`${String(i).padStart(2, '0')}:30`);
   }
   return times;
+};
+
+//** 선택된 시간이 시간 범위 내에 포함되는지 */
+export const isTimeBetween = (
+  time: string,
+  startTime: string | null,
+  endTime: string | null,
+  unit: 'hour' | 'minute' = 'minute',
+  inclusivity: '()' | '[]' | '[)' | '(]' = '[]',
+) => {
+  const startTimeDayjs = dayjs(startTime, 'HH:mm');
+  const endTimeDayjs = dayjs(endTime, 'HH:mm');
+  const timeDayjs = dayjs(time, 'HH:mm');
+  return timeDayjs.isBetween(startTimeDayjs, endTimeDayjs, unit, inclusivity);
 };

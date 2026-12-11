@@ -1,14 +1,16 @@
-import { CoreType } from './common.type';
+import type { CoreType } from './common.type';
 
-export enum PetGender {
-  MALE = 'male',
-  FEMALE = 'female',
-}
+export const PetGender = {
+  MALE: 'male',
+  FEMALE: 'female',
+} as const;
+export type PetGender = (typeof PetGender)[keyof typeof PetGender];
 
-export enum PetSpecies {
-  DOG = 'dog',
-  CAT = 'cat',
-}
+export const PetSpecies = {
+  DOG: 'dog',
+  CAT: 'cat',
+} as const;
+export type PetSpecies = (typeof PetSpecies)[keyof typeof PetSpecies];
 
 export interface Pet extends CoreType {
   id: number;

@@ -1,47 +1,50 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
-import styled from 'styled-components';
-import { useInView } from 'framer-motion';
-import { useAuthSWRInfinite } from 'hooks/authSWR';
+import styled from '@emotion/styled';
+import { useInView } from 'react-intersection-observer';
+import { useAuthSWRInfinite } from '@/hooks/authSWR';
 
-import { CenterContainer } from 'styles/commonStyle';
-import { fetcher } from 'api';
-import Loading from '@components/Loading';
+import { fetcher } from '@/api';
+import Spinner from '@/components/Spinner';
+import Flex from '@/components/ui/Flex';
 
+const LIMIT = 10;
+
+// TODO
 export default function MySchedule() {
-  const ref = useRef(null);
-  const isInView = useInView(ref);
-  const pageSize = 10;
+  const { ref, inView } = useInView();
 
   const getKey = (pageIndex: number, previousPageData: any) => {
-    if (previousPageData && !previousPageData.length) return null;
-    return `/reservations?page=${pageIndex + 1}&pageSize=${pageSize}`;
+    if (previousPageData && !previousPageData.results.length) return null;
+    return `/reservations?page=${pageIndex + 1}&limit=${LIMIT}`;
   };
 
-  const { data, size, setSize, isLoading } = useAuthSWRInfinite(getKey, fetcher);
+  const { data, size, setSize, isLoading, isValidating, error } = useAuthSWRInfinite(getKey, fetcher);
 
   const isEmpty = data?.[0]?.length === 0;
-  const isEnd = data && data[data.length - 1]?.results.length < pageSize;
+
+  const lastPage = data?.[data.length - 1];
+  const isEnd = lastPage?.pagination ? lastPage.pagination.page >= lastPage.pagination.totalPages : false;
 
   useEffect(() => {
-    if (isInView) {
-      setSize(size + 1);
+    if (inView && !isEnd && !isValidating && !error) {
+      setSize((prev) => prev + 1);
     }
-  }, [isInView]);
+  }, [inView, setSize, isEnd, isValidating, error]);
 
-  if (isLoading) {
+  if (error) {
     return (
-      <CenterContainer>
-        <Loading color="#279EFF" />
-      </CenterContainer>
+      <Flex $justify="center" $align="center">
+        <span>데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span>
+      </Flex>
     );
   }
 
   if (isEmpty) {
     return (
-      <CenterContainer>
+      <Flex $justify="center" $align="center">
         <span>No Schedule</span>
-      </CenterContainer>
+      </Flex>
     );
   }
 
@@ -52,9 +55,11 @@ export default function MySchedule() {
         data?.map((page) => page?.results.map((schedule: any) => <div key={schedule.id}>{schedule.id}</div>))}
 
       {!isEnd && (
-        <CenterContainer ref={ref}>
-          <Loading color="#279EFF" />
-        </CenterContainer>
+        <div ref={ref}>
+          <Flex $justify="center" $align="center">
+            <Spinner color="#279EFF" />
+          </Flex>
+        </div>
       )}
     </ScheduleList>
   );
@@ -63,5 +68,5 @@ export default function MySchedule() {
 const ScheduleList = styled.ul`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: ${({ theme }) => theme.space.sm};
 `;

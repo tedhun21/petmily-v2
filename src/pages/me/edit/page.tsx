@@ -1,93 +1,73 @@
-import { MouseEvent, useEffect, useState } from 'react';
-
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
-import { useAuthSWR, useAuthSWRMutation } from 'hooks/authSWR';
-
-import { Controller, useForm } from 'react-hook-form';
+import { css, keyframes } from '@emotion/react';
+import styled from '@emotion/styled';
+import { useAuthSWR, useAuthSWRMutation } from '@/hooks/authSWR';
+import { Controller, useForm, type FieldValues } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { toast } from '@/components/toast/toast';
+import { ArrowUp, Cat, Dog, ShieldCheck, Trash, X } from 'lucide-react';
+import { TypeRadioLabel } from '../pets/register/page';
+import Spinner from '@/components/Spinner';
+import { deleter, fetcher, patcher } from '@/api';
+import { weekdays } from '@/utils/date';
+import CustomDaumPostcode, { type PostcodeData } from '@/components/CustomDaumPostcode';
+import { UserRole } from '@/types/user.type';
+import { PetSpecies } from '@/types/pet.type';
+import Button from '@/components/ui/atoms/Button/Button';
+import { Input } from '@/components/ui/atoms/Input/Input';
+import Text from '@/components/ui/atoms/Text/Text';
+import { ImageCentered, ImageWrapper } from '@/styles/commonStyle';
+import Header from '@/components/headers/Header';
+import BottomCTA from '@/components/ui/layout/BottomCTA/BottomCTA';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import { BackButton } from '@/components/ui/atoms/Button/Buttons';
+import { Dialog } from '@/components/ui';
+import TimePicker from '@/components/TimePicker';
+import { useDispatch } from 'react-redux';
+import { clearAccessToken } from '@/store/slices/authSlice';
 
-import { Modal } from '@mui/material';
-import { LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
-
-import { toast } from 'react-toastify';
-import { FaArrowUp, FaXmark } from 'react-icons/fa6';
-import { GoVerified } from 'react-icons/go';
-import { PiCatBold, PiDogBold } from 'react-icons/pi';
-
-import { BlueButton, Column, ErrorMessage, Input, Row, Texts14h21 } from 'styles/commonStyle';
-
-import { removeCookie } from 'utils/cookie';
-import { TypeRadioLabel } from '../register/page';
-
-import Loading from '@components/Loading';
-import 'react-toastify/dist/ReactToastify.css';
-
-import { deleter, fetcher, updater } from 'api';
-import EmailCodeModalButton from './components/EmailCodeModal';
-import { weekdays } from 'utils/date';
-import dayjs from 'dayjs';
-
-import CustomDaumPostcode from '@components/CustomDaumPostcode';
-import BackHeader from '@components/headers/BackHeader';
-import EditableProfileImage from '../../../components/EditableProfileImage';
-import { UserRole } from 'types/user.type';
-import { PetSpecies } from 'types/pet.type';
-
-const schema = yup.object().shape({
+const schema = yup.object({
   nickname: yup
     .string()
+    .required('닉네임은 필수입니다.')
     .min(3, '닉네임은 3자 이상이어야 합니다.')
     .matches(/^[a-zA-Z0-9\uac00-\ud7a3\s]+$/, '닉네임에는 한국어, 영어, 숫자, 공백만 허용됩니다.'),
   phone: yup
     .string()
-    .matches(/^010\d{8}$/, '연락처는 010으로 시작하는 11자리 숫자여야 합니다.')
-    .nullable(),
-  address: yup.string().nullable(),
-  detailAddress: yup.string().nullable(),
-  zipcode: yup.string(),
-  body: yup.string().nullable(),
-  possiblePetSpecies: yup.array().of(yup.string()).nullable(),
-  possibleDays: yup.array().of(yup.string()).nullable(),
-  possibleLocations: yup.array().of(yup.string()).nullable(),
-  possibleStartTime: yup.mixed().nullable(),
-  possibleEndTime: yup.mixed().nullable(),
+    .required('연락처는 필수입니다.')
+    .matches(/^010\d{8}$/, '연락처는 010으로 시작하는 11자리 숫자여야 합니다.'),
+  address: yup.string().required('주소는 필수입니다.'),
+  detailAddress: yup.string().required('상세 주소는 필수입니다.'),
+  zipcode: yup.string().required('우편번호는 필수입니다.'),
+  body: yup.string().max(1000, '소개는 최대 1000자를 초과할 수 없습니다.'),
+  photo: yup.mixed<File | string>().nullable(),
+  deletePhoto: yup.string(),
+  petsitter: yup
+    .object({
+      possiblePetSpecies: yup.array().of(yup.string()).default([]),
+      possibleDays: yup.array().of(yup.string()).default([]),
+      possibleLocations: yup.array().of(yup.string()).default([]),
+      possibleStartTime: yup.string().nullable().optional(),
+      possibleEndTime: yup.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
 });
 
-type IEditUser = yup.InferType<typeof schema>;
+type FormValues = yup.InferType<typeof schema>;
 
 export default function EditMePage() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [serverImageUrl, setServerImageUrl] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
   const [newLocation, setNewLocation] = useState<string>('');
-  const [deletePhoto, setDeletePhoto] = useState<string | null>(null);
 
-  const { data: me, isLoading } = useAuthSWR('/users/me', fetcher);
-
-  const { trigger: updateTrigger, isMutating } = useAuthSWRMutation(`/users/${me?.id}`, updater, {
-    onSuccess: () => {
-      toast.success('회원 정보가 성공적으로 수정되었습니다!');
-      navigate('/me');
-    },
-    onError: () => {
-      toast.error('회원 정보 수정에 실패했습니다!');
-    },
-  });
-
-  const { trigger: deleteTrigger } = useAuthSWRMutation(`/users/${me?.id}`, deleter, {
-    onSuccess: () => {
-      toast.success('회원을 삭제하였습니다!');
-      removeCookie('access_token');
-      removeCookie('refresh_token');
-      navigate('/');
-    },
-  });
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const {
     register,
@@ -96,22 +76,106 @@ export default function EditMePage() {
     setValue,
     handleSubmit,
     watch,
+    formState: { dirtyFields, errors },
     control,
-    formState: { errors },
-  } = useForm<IEditUser>({
+    reset,
+  } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
-      possiblePetSpecies: [],
-      possibleDays: [],
-      possibleLocations: [],
+      nickname: '',
+      phone: '',
+      address: '',
+      detailAddress: '',
+      zipcode: '',
+      body: '',
+      photo: null,
+      deletePhoto: undefined,
+      petsitter: {
+        possiblePetSpecies: [],
+        possibleDays: [],
+        possibleLocations: [],
+        possibleStartTime: null,
+        possibleEndTime: null,
+      },
     },
   });
 
-  const onToggleModal = () => {
-    setIsModalOpen(true);
+  // watch를 통한 실시간 상태 감시
+  const possiblePetSpecies = watch('petsitter.possiblePetSpecies') || [];
+  const photo = watch('photo');
+  const deletePhoto = watch('deletePhoto');
+
+  const { data: meData, isLoading } = useAuthSWR('/users/me', fetcher);
+
+  const { trigger: updateTrigger, isMutating } = useAuthSWRMutation(`/users/${meData?.id}`, patcher, {
+    onSuccess: () => {
+      toast.success('회원 정보를 수정했어요');
+      navigate('/me');
+    },
+    onError: () => {
+      toast.error('회원 정보 수정을 실패했어요');
+    },
+  });
+
+  const { trigger: deleteTrigger } = useAuthSWRMutation(`/users/${meData?.id}`, deleter, {
+    onSuccess: () => {
+      toast.success('회원을 삭제했어요');
+      dispatch(clearAccessToken());
+
+      navigate('/');
+    },
+  });
+
+  const previewURL = useMemo(() => {
+    if (deletePhoto) {
+      return null;
+    }
+
+    if (photo instanceof File) {
+      return URL.createObjectURL(photo);
+    }
+
+    return typeof photo === 'string' ? photo : null;
+  }, [photo, deletePhoto]);
+
+  const handleUserDelete = async () => {
+    try {
+      await deleteTrigger();
+    } finally {
+      setIsDeleteDialogOpen(false);
+    }
   };
 
-  const handleComplete = (data: any) => {
+  const handleUploadButtonClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (file) {
+      setValue('deletePhoto', undefined);
+      setValue('photo', file);
+    }
+  };
+
+  const handleDeletePhoto = () => {
+    const currentPhoto = getValues('photo');
+
+    if (typeof currentPhoto === 'string' && currentPhoto) {
+      setValue('deletePhoto', currentPhoto);
+      setValue('photo', null);
+      return;
+    }
+
+    if (currentPhoto instanceof File) {
+      setValue('photo', meData?.photo ?? null);
+    }
+  };
+
+  const handleComplete = (data: PostcodeData) => {
     const { address, zonecode } = data;
 
     if (data) {
@@ -121,536 +185,532 @@ export default function EditMePage() {
     setValue('address', address);
     setValue('zipcode', zonecode);
 
-    setIsModalOpen(false);
+    setIsPostcodeOpen(false);
   };
 
-  const handlePetSpecies = (e: MouseEvent<HTMLInputElement>) => {
-    const { value, checked } = e.target as HTMLInputElement;
-    const currentValues = watch('possiblePetSpecies') || [];
+  const onSubmit = async (data: FormValues) => {
+    const { photo, ...updateData } = data;
 
-    let updatedValues;
-
-    if (checked) {
-      updatedValues = [...currentValues, value];
-    } else {
-      updatedValues = currentValues.filter((species) => species !== value);
-    }
-    setValue('possiblePetSpecies', updatedValues);
-  };
-
-  const handlePossibleDays = (e: MouseEvent<HTMLInputElement>) => {
-    const { value, checked } = e.target as HTMLInputElement;
-    const currentValues = watch('possibleDays') || [];
-
-    let updatedValues;
-
-    if (checked) {
-      updatedValues = [...currentValues, value];
-    } else {
-      updatedValues = currentValues.filter((day) => day !== value);
-    }
-
-    setValue('possibleDays', updatedValues);
-  };
-
-  const handleAddLocation = () => {
-    if (newLocation && newLocation.trim()) {
-      const currentLocations = watch('possibleLocations') || [];
-      setValue('possibleLocations', [...currentLocations, newLocation.trim()]);
-      setNewLocation('');
-    }
-  };
-  const handleDeleteLocation = (locationToDelete: string) => {
-    const currentLocations = watch('possibleLocations') || [];
-    const updatedLocations = currentLocations.filter((location) => location !== locationToDelete);
-    setValue('possibleLocations', updatedLocations);
-  };
-
-  // 회원 정보 수정
-  const onSubmit = async (data: IEditUser) => {
-    const { possibleStartTime, possibleEndTime } = data;
-
-    let formattedStartTime;
-    let formattedEndTime;
-
-    if (possibleStartTime && possibleEndTime) {
-      formattedStartTime = possibleStartTime ? (possibleStartTime as dayjs.Dayjs).format('HH:mm') : null;
-      formattedEndTime = possibleEndTime ? (possibleEndTime as dayjs.Dayjs).format('HH:mm') : null;
-    }
+    const patchData = getDirtyValues(dirtyFields, updateData);
 
     const formData = new FormData();
+    formData.append('data', JSON.stringify(patchData));
 
-    const updatedData = {
-      ...data,
-      ...(deletePhoto ? { deletePhoto } : {}),
-      zipcode: getValues('zipcode'),
-    };
-
-    const formattedData = {
-      ...updatedData,
-      possibleStartTime: formattedStartTime,
-      possibleEndTime: formattedEndTime,
-    };
-
-    formData.append('data', JSON.stringify(formattedData));
-
-    if (imageFile) {
-      formData.append('file', imageFile);
+    if (photo && photo instanceof File) {
+      formData.append('file', photo);
     }
 
     await updateTrigger(formData);
   };
 
-  const handleLogout = () => {
-    removeCookie('access_token');
-    removeCookie('refresh_token');
-    toast.success('로그아웃 되었습니다.');
-    navigate('/');
-  };
-
-  const deleteAccount = async () => {
-    const isConfirmed = window.confirm('정말 탈퇴하시겠습니까?');
-    if (!isConfirmed) return;
-
-    await deleteTrigger();
-  };
-
   useEffect(() => {
-    if (!isLoading && me) {
-      setValue('nickname', me.nickname);
-      setValue('phone', me.phone);
-      setValue('address', me.address);
-      setValue('detailAddress', me.detailAddress);
-      setValue('body', me.body);
+    if (!meData) return;
 
-      if (me.possiblePetSpecies) setValue('possiblePetSpecies', me.possiblePetSpecies);
-      if (me.possibleDays) setValue('possibleDays', me.possibleDays);
-      if (me.possibleLocations) setValue('possibleLocations', me.possibleLocations);
+    reset({
+      nickname: meData.nickname ?? '',
+      phone: meData.phone ?? '',
+      address: meData.address ?? '',
+      detailAddress: meData.detailAddress ?? '',
+      zipcode: meData.zipcode ?? '',
+      body: meData.body ?? '',
+      photo: meData.photoUrl ?? null,
+      deletePhoto: undefined,
 
-      if (me.possibleStartTime) {
-        setValue('possibleStartTime', dayjs(me.possibleStartTime, 'HH:mm'));
-      }
-
-      if (me.possibleEndTime) {
-        setValue('possibleEndTime', dayjs(me.possibleEndTime, 'HH:mm'));
-      }
-
-      if (me.photo) setServerImageUrl(me.photo);
-    }
-  }, [isLoading, me]);
+      petsitter: {
+        possiblePetSpecies: meData.petsitter?.possiblePetSpecies ?? [],
+        possibleDays: meData.petsitter?.possibleDays ?? [],
+        possibleLocations: meData.petsitter?.possibleLocations ?? [],
+        possibleStartTime: meData.petsitter?.possibleStartTime ?? null,
+        possibleEndTime: meData.petsitter?.possibleEndTime ?? null,
+      },
+    });
+  }, [meData, reset]);
 
   return (
-    <Main>
-      <BackHeader title="회원 정보 수정" />
-      <Form onSubmit={handleSubmit(onSubmit)}>
-        <InputContainer>
-          <EditableProfileImage
-            setImageFile={setImageFile}
-            serverImageUrl={serverImageUrl}
-            setServerImageUrl={setServerImageUrl}
-            setDeletePhoto={setDeletePhoto}
-            defaultImage="/imgs/DefaultUserProfile.jpg"
-          />
-          <InputWrapper>
-            <InputLabel htmlFor="username">이름</InputLabel>
-            <span id="username">{me?.username}</span>
-          </InputWrapper>
-          <InputWrapper>
-            <InputLabel htmlFor="email">이메일</InputLabel>
-            <EmailWrapper>
-              <span id="email">{me?.email}</span>
+    <>
+      <Header>
+        <Header.Left>
+          <BackButton />
+        </Header.Left>
+        <Header.Center>
+          <Text $size="lg">회원 정보 수정</Text>
+        </Header.Center>
+        <Header.Right>
+          <Dialog.Root open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+            <Dialog.Trigger asChild>
+              <Button type="button" variant="transparent" size="icon-lg">
+                <Trash />
+              </Button>
+            </Dialog.Trigger>
 
-              {me?.verified ? <GoVerified color="#279EFF" size="20px" /> : <EmailCodeModalButton email={me?.email} />}
-            </EmailWrapper>
-          </InputWrapper>
-          <InputWrapper>
-            <InputLabel htmlFor="nickname">닉네임</InputLabel>
-            <InputError>
-              <MeInput id="nickname" {...register('nickname')} />
-              {errors.nickname && <ErrorMessage>{errors.nickname.message}</ErrorMessage>}
-            </InputError>
-          </InputWrapper>
-          <InputWrapper>
-            <InputLabel htmlFor="phone">연락처</InputLabel>
-            <InputError>
-              <MeInput id="phone" {...register('phone')} />
-              {errors.phone && <ErrorMessage>{errors.phone.message}</ErrorMessage>}
-            </InputError>
-          </InputWrapper>
-          <InputWrapper>
-            <InputLabel htmlFor="address">주소</InputLabel>
-            <InputError>
-              <MeInput id="address" onClick={onToggleModal} onKeyDown={onToggleModal} {...register('address')} />
-              {errors.address && <ErrorMessage>{errors.address.message}</ErrorMessage>}
-            </InputError>
+            <Dialog.Portal>
+              <Dialog.Overlay
+                css={css`
+                  position: fixed;
+                  inset: 0;
+                  background: rgba(15, 23, 42, 0.48);
+                  opacity: 0;
+                  animation: ${fadeIn} 160ms ease-in forwards;
 
-            <Modal
-              open={isModalOpen}
-              onClose={() => setIsModalOpen(false)}
-              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              <div style={{ width: '360px' }}>
-                <CustomDaumPostcode onComplete={handleComplete} />
-              </div>
-            </Modal>
-          </InputWrapper>
-          <InputWrapper>
-            <InputLabel htmlFor="detailAddress">상세 주소</InputLabel>
-            <InputError>
-              <MeInput id="detailAddress" {...register('detailAddress')} />
-              {errors.detailAddress && <ErrorMessage>{errors.detailAddress.message}</ErrorMessage>}
-            </InputError>
-          </InputWrapper>
-          <InputWrapper>
-            <InputLabel htmlFor="body">나의 소개</InputLabel>
-            <TextArea id="body" {...register('body')} />
-          </InputWrapper>
+                  &[data-state='closed'] {
+                    animation: ${fadeOut} 120ms ease-out forwards;
+                  }
+                `}
+              />
+              <Dialog.Content
+                css={(theme) => css`
+                  position: fixed;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -50%);
+                  z-index: ${theme.zIndex.dialog};
+                  background-color: ${theme.colors.background.box.default};
+                  padding: ${theme.space.lg};
+                  border-radius: ${theme.radius.md};
+                `}
+              >
+                <Dialog.Title asChild>
+                  <Flex $justify="center">
+                    <Text $size="lg">회원 정보 삭제</Text>
+                  </Flex>
+                </Dialog.Title>
+                <Dialog.Description
+                  css={(theme) => css`
+                    margin-top: ${theme.space['xl']};
+                  `}
+                >
+                  정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+                </Dialog.Description>
+                <Flex
+                  $gap="md"
+                  css={(theme) => css`
+                    margin-top: ${theme.space.lg};
+                  `}
+                >
+                  <Button variant="error" css={{ width: '100%' }} onClick={handleUserDelete}>
+                    삭제
+                  </Button>
+                  <Dialog.Close asChild>
+                    <Button variant="default" css={{ width: '100%' }}>
+                      취소
+                    </Button>
+                  </Dialog.Close>
+                </Flex>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </Header.Right>
+      </Header>
 
-          {/* 펫시터 정보 */}
-          {me?.role === UserRole.PETSITTER && (
-            <>
-              <InputWrapper>
-                <InputLabel>케어가능동물</InputLabel>
-                <PetSpeciesButtonContainer>
-                  <TypeRadioLabel $isSelected={watch('possiblePetSpecies')?.includes(PetSpecies.DOG)}>
-                    <input
-                      hidden
-                      type="checkbox"
-                      value={PetSpecies.DOG}
-                      {...register('possiblePetSpecies')}
-                      onClick={handlePetSpecies}
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Box $p={40}>
+          <Flex $dir="col" $align="center" $gap="lg">
+            <div css={{ position: 'relative' }}>
+              <UserImageWrapper>
+                <ImageCentered src={previewURL || '/imgs/user-profile.webp'} alt="user_photo" />
+                <input
+                  id="photoInput"
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handleImageChange}
+                  hidden
+                />
+              </UserImageWrapper>
+              {previewURL && (
+                <Absolute>
+                  <Button type="button" onClick={handleDeletePhoto} variant="error" size="icon" rounded="full">
+                    <X />
+                  </Button>
+                </Absolute>
+              )}
+            </div>
+
+            <Button type="button" onClick={handleUploadButtonClick}>
+              프로필 사진 선택
+            </Button>
+          </Flex>
+        </Box>
+
+        <Box $p="lg">
+          <Flex $dir="col" $gap="xl">
+            <InputWrapper>
+              <label htmlFor="username">이름</label>
+              <span id="username">{meData?.username}</span>
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="email">이메일</label>
+              <Flex $justify="between" $align="center">
+                <span id="email">{meData?.email}</span>
+
+                {meData?.verified ? (
+                  <ShieldCheck color="#279EFF" size="20px" />
+                ) : (
+                  <></>
+                  // <EmailCodeModalButton email={meData?.email} />
+                )}
+              </Flex>
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="nickname">닉네임</label>
+              <Flex $dir="col">
+                <Input id="nickname" {...register('nickname')} />
+                {errors.nickname && (
+                  <Text $size="sm" $color="error">
+                    {errors.nickname.message}
+                  </Text>
+                )}
+              </Flex>
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="phone">연락처</label>
+              <Flex $dir="col">
+                <Input id="phone" {...register('phone')} />
+                {errors.phone && (
+                  <Text $size="sm" $color="error">
+                    {errors.phone.message}
+                  </Text>
+                )}
+              </Flex>
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="address">주소</label>
+              <Flex $dir="col">
+                <Dialog.Root open={isPostcodeOpen} onOpenChange={setIsPostcodeOpen}>
+                  <Dialog.Trigger asChild>
+                    <Input
+                      type="text"
+                      placeholder="주소"
+                      {...register('address', { required: true })}
+                      autoComplete="off"
+                      $error={errors.address ? true : undefined}
+                      $fullWidth
                     />
-                    <PiDogBold size="20px" color="white" />
-                  </TypeRadioLabel>
-                  <TypeRadioLabel $isSelected={watch('possiblePetSpecies')?.includes(PetSpecies.CAT)}>
-                    <input
-                      hidden
-                      type="checkbox"
-                      value={PetSpecies.CAT}
-                      {...register('possiblePetSpecies')}
-                      onClick={handlePetSpecies}
-                    />
-                    <PiCatBold size="20px" color="white" />
-                  </TypeRadioLabel>
-                </PetSpeciesButtonContainer>
-              </InputWrapper>
-              <InputWrapper>
-                <InputLabel>케어가능지역</InputLabel>
-                <LocationInputWrapper>
-                  <LocationList>
-                    {watch('possibleLocations')?.map((location: any) => (
-                      <LocationItem key={location}>
-                        <Texts14h21>{location}</Texts14h21>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLocation(location)}
-                          style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
-                        >
-                          <FaXmark size="16px" color="red" />
-                        </button>
-                      </LocationItem>
-                    ))}
-                  </LocationList>
+                  </Dialog.Trigger>
 
-                  <LocationInputContainer>
-                    <LocationInput
-                      placeholder="예) 서울, 서울 용산구"
-                      value={newLocation}
-                      onChange={(e) => setNewLocation(e.target.value)}
+                  <Dialog.Portal>
+                    <Dialog.Overlay
+                      css={css`
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(15, 23, 42, 0.48);
+                        opacity: 0;
+                        animation: ${fadeIn} 160ms ease-out forwards;
+
+                        &[data-state='closed'] {
+                          animation: ${fadeOut} 120ms ease-in forwards;
+                        }
+                      `}
                     />
-                    <AddLocationButton type="button" onClick={handleAddLocation}>
-                      <FaArrowUp size="16px" color="#279EFF" />
-                    </AddLocationButton>
-                  </LocationInputContainer>
-                </LocationInputWrapper>
-              </InputWrapper>
-              <InputWrapper>
-                <InputLabel>케어가능요일</InputLabel>
-                <WeekdaysWrapper>
-                  {weekdays.map((day: any) => (
-                    <DayLabel key={day.id} $isSelected={watch('possibleDays')?.includes(day.value)}>
+                    <Dialog.Content
+                      css={css`
+                        position: fixed;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                      `}
+                    >
+                      <CustomDaumPostcode onComplete={handleComplete} />
+                    </Dialog.Content>
+                  </Dialog.Portal>
+                </Dialog.Root>
+                {errors.address && (
+                  <Text $size="sm" $color="error">
+                    {errors.address.message}
+                  </Text>
+                )}
+              </Flex>
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="detailAddress">상세 주소</label>
+              <Flex $dir="col">
+                <Input id="detailAddress" {...register('detailAddress')} />
+                {errors.detailAddress && (
+                  <Text $size="sm" $color="error">
+                    {errors.detailAddress.message}
+                  </Text>
+                )}
+              </Flex>
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="body">나의 소개</label>
+              <TextArea id="body" {...register('body')} />
+            </InputWrapper>
+
+            {meData?.role === UserRole.PETSITTER && (
+              <>
+                <InputWrapper>
+                  <label htmlFor="petsitter.possiblePetSpecies">케어가능동물</label>
+                  <PetSpeciesButtonContainer>
+                    <TypeRadioLabel $isSelected={possiblePetSpecies.includes(PetSpecies.DOG)}>
                       <input
-                        hidden
                         type="checkbox"
-                        value={day.value}
-                        {...register('possibleDays')}
-                        onClick={handlePossibleDays}
+                        value={PetSpecies.DOG}
+                        {...register('petsitter.possiblePetSpecies')}
+                        hidden
                       />
-                      <span>{day.label}</span>
-                    </DayLabel>
-                  ))}
-                </WeekdaysWrapper>
-              </InputWrapper>
-              <InputWrapper>
-                <InputLabel>케어가능시간</InputLabel>
-                <TimePickerContainer>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DemoContainer components={['TimePicker']} sx={{ flex: 1 }}>
-                      <Controller
-                        name="possibleStartTime"
-                        control={control}
-                        render={({ field: { value, onChange } }) => (
-                          <StyledTimePicker
-                            label="시작"
-                            minutesStep={30}
-                            skipDisabled={true}
-                            minTime={dayjs(new Date(0, 0, 0, 8))}
-                            maxTime={dayjs(new Date(0, 0, 0, 21))}
-                            ampm={false}
-                            value={value || null}
-                            onChange={onChange}
-                            // shouldDisableTime={(value, view) => checkInDisableTime(value, view, watch('date'))}
-                            sx={{ minWidth: 'none' }}
-                          />
-                        )}
+                      <Dog />
+                    </TypeRadioLabel>
+                    <TypeRadioLabel $isSelected={possiblePetSpecies.includes(PetSpecies.CAT)}>
+                      <input
+                        type="checkbox"
+                        value={PetSpecies.CAT}
+                        {...register('petsitter.possiblePetSpecies')}
+                        hidden
                       />
-                    </DemoContainer>
-                  </LocalizationProvider>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DemoContainer components={['TimePicker']} sx={{ flex: 1 }}>
-                      <Controller
-                        name="possibleEndTime"
-                        control={control}
-                        render={({ field: { value, onChange } }) => (
-                          <StyledTimePicker
-                            label="끝"
-                            minutesStep={30}
-                            skipDisabled={true}
-                            minTime={dayjs(new Date(0, 0, 0, 8))}
-                            maxTime={dayjs(new Date(0, 0, 0, 21))}
-                            ampm={false}
-                            value={value || null}
-                            onChange={onChange}
-                            // shouldDisableTime={(value, view) => checkInDisableTime(value, view, watch('date'))}
-                            sx={{ minWidth: 'none' }}
-                          />
-                        )}
-                      />
-                    </DemoContainer>
-                  </LocalizationProvider>
-                </TimePickerContainer>
-              </InputWrapper>
-            </>
-          )}
-        </InputContainer>
+                      <Cat />
+                    </TypeRadioLabel>
+                  </PetSpeciesButtonContainer>
+                </InputWrapper>
+                <InputWrapper>
+                  <label htmlFor="petsitter.possibleLocations">케어가능지역</label>
+                  <Controller
+                    control={control}
+                    name="petsitter.possibleLocations"
+                    render={({ field }) => {
+                      const locations = (field.value || []).filter((loc): loc is string => loc !== undefined);
 
-        <ButtonContainer>
-          <SubmitButton disabled={isMutating} type="submit">
-            {isLoading ? <Loading /> : <span>수정하기</span>}
-          </SubmitButton>
-          <LinkContainer>
-            <StyledButton type="button" onClick={handleLogout}>
-              로그아웃
-            </StyledButton>
-            <StyledButton type="button" onClick={deleteAccount}>
-              회원 탈퇴
-            </StyledButton>
-          </LinkContainer>
-        </ButtonContainer>
-      </Form>
-    </Main>
+                      const handleAdd = () => {
+                        if (newLocation.trim()) {
+                          field.onChange([...locations, newLocation.trim()]);
+                          setNewLocation('');
+                        }
+                      };
+
+                      const handleDelete = (locationToDelete: string) => {
+                        field.onChange(locations.filter((location) => location !== locationToDelete));
+                      };
+                      return (
+                        <Flex $dir="col" $gap="xs">
+                          <Flex $gap="xs">
+                            {locations.map((location) => (
+                              <Box as="li" key={location} $px="sm" $py="xs" $br="md" $bg="accent">
+                                <Flex $align="center" $gap="xs">
+                                  <Text $size="sm" $color="white">
+                                    {location}
+                                  </Text>
+                                  <Button
+                                    type="button"
+                                    onClick={() => handleDelete(location)}
+                                    variant="error"
+                                    size="icon-sm"
+                                    rounded="full"
+                                  >
+                                    <X />
+                                  </Button>
+                                </Flex>
+                              </Box>
+                            ))}
+                          </Flex>
+
+                          <Flex $justify="between" css={{ position: 'relative' }}>
+                            <Input
+                              placeholder="예) 서울, 서울 용산구"
+                              value={newLocation}
+                              onChange={(e) => setNewLocation(e.target.value)}
+                              css={{ width: '100%' }}
+                            />
+
+                            <Button type="button" onClick={handleAdd} variant="transparent">
+                              <ArrowUp />
+                            </Button>
+                          </Flex>
+                        </Flex>
+                      );
+                    }}
+                  />
+                </InputWrapper>
+                <InputWrapper>
+                  <label htmlFor="petsitter.possibleDays">케어가능요일</label>
+                  <Controller
+                    control={control}
+                    name="petsitter.possibleDays"
+                    render={({ field }) => (
+                      <Flex $justify="between">
+                        {weekdays.map((day) => {
+                          const isSelected = field.value?.includes(day.value);
+
+                          return (
+                            <DayLabel key={day.id} $isSelected={isSelected}>
+                              <input
+                                hidden
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  const currentValue = field.value ?? [];
+
+                                  field.onChange(
+                                    e.target.checked
+                                      ? [...currentValue, day.value]
+                                      : currentValue.filter((value) => value !== day.value),
+                                  );
+                                }}
+                              />
+                              <span>{day.label}</span>
+                            </DayLabel>
+                          );
+                        })}
+                      </Flex>
+                    )}
+                  />
+                </InputWrapper>
+                <InputWrapper>
+                  <label>케어가능시간</label>
+                  <Flex $gap="md">
+                    <fieldset
+                      css={css`
+                        display: flex;
+                        flex-direction: column;
+                        gap: 4px;
+                      `}
+                    >
+                      <label htmlFor="petsitter.possibleStartTime">
+                        <Text $size="sm">시작 시간</Text>
+                      </label>
+                      {/* <TimeInput type="time" {...register('petsitter.possibleStartTime')} /> */}
+
+                      <Controller
+                        control={control}
+                        name="petsitter.possibleStartTime"
+                        render={({ field }) => <TimePicker value={field.value ?? ''} onValueChange={field.onChange} />}
+                      />
+                    </fieldset>
+
+                    <fieldset
+                      css={css`
+                        display: flex;
+                        flex-direction: column;
+                        gap: 4px;
+                      `}
+                    >
+                      <label htmlFor="petsitter.possibleEndTime">
+                        <Text $size="sm">종료 시간</Text>
+                      </label>
+                      {/* <TimeInput type="time" {...register('petsitter.possibleEndTime')} /> */}
+
+                      <Controller
+                        control={control}
+                        name="petsitter.possibleEndTime"
+                        render={({ field }) => <TimePicker value={field.value ?? ''} onValueChange={field.onChange} />}
+                      />
+                    </fieldset>
+                  </Flex>
+                </InputWrapper>
+              </>
+            )}
+          </Flex>
+        </Box>
+
+        <BottomCTA>
+          <Button disabled={isMutating} type="submit" variant="accent" size="2xl" fullWidth>
+            {isLoading ? <Spinner /> : '수정하기'}
+          </Button>
+        </BottomCTA>
+      </form>
+    </>
   );
 }
 
-const Main = styled.main`
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-`;
+function getDirtyValues<T extends FieldValues>(dirtyFields: Record<string, unknown>, values: T): Partial<T> {
+  const result: Record<string, unknown> = {};
 
-const Form = styled.form`
-  flex: auto;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-`;
+  for (const key of Object.keys(dirtyFields)) {
+    const dirty = dirtyFields[key];
+    const value = values[key];
 
-const InputContainer = styled(Column)`
-  flex: auto;
-  overflow-y: auto;
-  padding: 20px;
-  gap: 20px;
-  height: 100%;
-`;
+    // 배열은 항목 추가·삭제 여부와 관계없이 변경된 전체 배열을 보낸다.
+    // 따라서 모든 항목을 삭제한 []도 유지되어야 한다.
+    if (dirty === true || Array.isArray(value)) {
+      result[key] = value;
+      continue;
+    }
 
-const EmailWrapper = styled.div`
-  width: 80%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
+    if (dirty && typeof dirty === 'object' && value && typeof value === 'object') {
+      const childDirty = getDirtyValues(dirty as Record<string, unknown>, value as FieldValues);
 
-export const InputWrapper = styled(Row)`
-  align-items: center;
-  width: 100%;
-`;
-
-const InputLabel = styled.label`
-  width: 20%;
-`;
-
-const InputError = styled(Column)`
-  width: 80%;
-`;
-
-const MeInput = styled(Input)`
-  width: 100%;
-  border-radius: ${({ theme }) => theme.radius.normal};
-  padding: 8px;
-  ${({ theme }) => theme.fontSize.s16h24}
-`;
-
-const LocationInputWrapper = styled(Column)`
-  width: 80%;
-  gap: 4px;
-`;
-
-const LocationList = styled.ul`
-  display: flex;
-  gap: 4px;
-`;
-
-const LocationItem = styled.li`
-  display: flex;
-  align-items: center;
-  border-radius: ${({ theme }) => theme.radius.normal};
-  gap: 4px;
-  padding: 4px;
-  color: white;
-  background-color: ${({ theme }) => theme.background.highlight};
-`;
-
-const LocationInputContainer = styled(Row)`
-  position: relative;
-  flex: auto;
-  justify-content: space-between;
-`;
-
-const LocationInput = styled(Input)`
-  width: 100%;
-
-  border-radius: ${({ theme }) => theme.radius.normal};
-  padding: 8px;
-  ${({ theme }) => theme.fontSize.s16h24};
-  background-color: ${({ theme }) => theme.background.input.primary};
-
-  &:hover {
-    background-color: ${({ theme }) => theme.background.input.hover};
+      if (Object.keys(childDirty).length > 0) {
+        result[key] = childDirty;
+      }
+    }
   }
 
-  &:focus {
-    border: 1px solid ${({ theme }) => theme.line.input.highlight};
-  }
+  return result as Partial<T>;
+}
+
+const UserImageWrapper = styled(ImageWrapper)`
+  width: 200px;
+  height: 200px;
+  border-radius: ${({ theme }) => theme.radius.md};
 `;
 
-const AddLocationButton = styled.button`
+const Absolute = styled.div`
   position: absolute;
-  right: 12px;
-  top: 14px;
+  top: -12px;
+  right: -12px;
+`;
+
+export const InputWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  > label {
+    width: 20%;
+  }
+
+  > div {
+    width: 80%;
+  }
 `;
 
 const TextArea = styled.textarea`
   width: 80%;
-
-  border-radius: ${({ theme }) => theme.radius.normal};
-  padding: 8px;
-  color: ${({ theme }) => theme.text.active};
-  border: 1px solid ${({ theme }) => theme.line.input.primary};
-  background-color: ${({ theme }) => theme.background.input.primary};
-  ${({ theme }) => theme.fontSize.s16h24};
+  padding: ${({ theme }) => theme.space.sm};
+  background-color: ${({ theme }) => theme.colors.background.input.default};
+  border: 1px solid ${({ theme }) => theme.colors.line.input.default};
+  border-radius: ${({ theme }) => theme.radius.md};
+  color: ${({ theme }) => theme.colors.text.default};
+  ${({ theme }) => theme.typeScale.base};
 
   &:hover {
-    background-color: ${({ theme }) => theme.background.input.hover};
-  }
-  &:focus {
-    outline: none;
-    border: 1px solid ${({ theme }) => theme.line.input.highlight};
+    background-color: color-mix(
+      in oklab,
+      ${({ theme }) => theme.colors.background.input.default},
+      ${({ theme }) => (theme.mode === 'light' ? 'black 5%' : 'white 10%')}
+    );
   }
 `;
 
 const PetSpeciesButtonContainer = styled.div`
   display: flex;
-  width: 80%;
-  border-radius: ${({ theme }) => theme.radius.normal};
   overflow: hidden;
-`;
-
-const WeekdaysWrapper = styled.div`
   width: 80%;
-  display: flex;
-  justify-content: space-between;
+  border-radius: ${({ theme }) => theme.radius.md};
 `;
 
 const DayLabel = styled.label<{ $isSelected?: boolean }>`
-  padding: 8px;
-  color: white;
+  padding: ${({ theme }) => theme.space.sm};
   background-color: ${({ theme, $isSelected }) =>
-    $isSelected ? theme.background.box.blue.primary : theme.background.box.blue.disabled};
-  cursor: pointer;
-  border-radius: ${({ theme }) => theme.radius.normal};
+    $isSelected ? theme.colors.background.box.accent : theme.colors.background.box.default};
+  border-radius: ${({ theme }) => theme.radius.md};
+  color: ${({ theme }) => theme.colors.text.white};
 
-  /* Adding transition for smooth effect */
   transition:
     background-color 0.3s ease-in-out,
     transform 0.3s ease-in-out;
+  cursor: pointer;
 
   &:hover {
-    background-color: ${({ theme }) => theme.background.box.blue.hover};
+    background-color: ${({ theme }) => theme.colors.background.box.accent};
   }
 `;
 
-const TimePickerContainer = styled(Row)`
-  width: 80%;
-  gap: 8px;
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
 `;
 
-const StyledTimePicker = styled(TimePicker)`
-  .MuiInputBase-root {
-    border-radius: ${({ theme }) => theme.radius.normal};
-    background-color: ${({ theme }) => theme.background.input.primary};
-    &:hover {
-      background-color: ${({ theme }) => theme.background.input.hover};
-    }
-  }
-
-  .MuiOutlinedInput-notchedOutline {
-    border-color: ${({ theme }) => theme.line.input.primary};
-    &:hover {
-      border-color: red;
-    }
-  }
-`;
-
-const ButtonContainer = styled(Column)`
-  flex: 1;
-  gap: 12px;
-  padding: 20px;
-`;
-
-const SubmitButton = styled(BlueButton)`
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: ${({ theme }) => theme.radius.normal};
-  padding: 8px;
-  ${({ theme }) => theme.fontSize.s18h27};
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
-`;
-
-const LinkContainer = styled(Row)`
-  justify-content: space-between;
-  width: 100%;
-`;
-
-const StyledButton = styled.button`
-  background: none;
-
-  ${({ theme }) => theme.fontSize.s14h21};
-
-  &:hover {
-    color: ${({ theme }) => theme.text.highlight};
-  }
+const fadeOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
 `;

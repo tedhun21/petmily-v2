@@ -1,65 +1,45 @@
-import styled from 'styled-components';
-
-import 'swiper/css';
-import 'swiper/css/pagination';
-
-import HomeAd from '@components/HomeAd';
-
-import { DefaultLink } from 'styles/commonStyle';
-import RealTimeReviews from './component/RealTimeReviews';
-import UsedPetsitters from './component/UsedPetsitters';
-import NavHeader from '@components/headers/NavHeader';
-
-import EventSwiper from './component/EventSwiper';
-import AdSwiper from './component/AdSwiper';
-import SearchBox from '@pages/search/component/SearchBox';
+import { Link } from 'react-router-dom';
+import styled from '@emotion/styled';
+import HomeAd from '@/pages/home/components/HomeAd';
+import RealTimeReviews from './components/RealTimeReviews';
+import PreviousPetsitters from './components/PreviousPetsitters';
+import NavigationHeader from '@/components/headers/NavigationHeader';
+import EventSwiper from './components/EventSwiper';
+import AdSwiper from './components/AdSwiper';
+import Box from '@/components/ui/Box';
+import Button from '@/components/ui/atoms/Button/Button';
 
 export default function HomePage() {
   return (
     <>
-      <NavHeader />
-      <Main>
+      <NavigationHeader />
+      <main>
         <HomeAd />
-        <LinkContainer>
-          <PetsitterLink to="/faq">자주 묻는 질문</PetsitterLink>
-        </LinkContainer>
 
-        <EventSwiper />
-        <AdSwiper />
+        <NoticeWrapper>
+          <Button asChild>
+            <Link to="/faq">자주 묻는 질문</Link>
+          </Button>
+        </NoticeWrapper>
 
-        <SearchBox />
+        <Box $p="md">
+          <EventSwiper />
+        </Box>
 
-        <UsedPetsitters />
+        <Box $p="md">
+          <AdSwiper />
+        </Box>
+
+        <PreviousPetsitters />
 
         <RealTimeReviews />
-      </Main>
+      </main>
     </>
   );
 }
 
-const Main = styled.main`
+const NoticeWrapper = styled.div`
   display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 12px;
-  gap: 20px;
-`;
-
-const LinkContainer = styled.div`
-  display: flex;
-  gap: 12px;
-`;
-
-const PetsitterLink = styled(DefaultLink)`
-  display: flex;
-  justify-content: center;
-  padding: 24px;
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
-  border-radius: 16px;
-
-  ${({ theme }) => theme.fontSize.s16h24};
-
-  // &:visited {
-  //   text-decoration: none;
-  // }
+  flex-wrap: wrap;
+  padding: 8px;
 `;

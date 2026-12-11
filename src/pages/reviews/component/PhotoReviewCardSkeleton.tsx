@@ -1,73 +1,59 @@
-import styled, { keyframes } from 'styled-components';
-import { Column } from 'styles/commonStyle';
+import Flex from '@/components/ui/Flex';
+import Skeleton from '@/components/Skeleton';
+import Box from '@/components/ui/Box';
 
 export default function PhotoReviewCardSkeleton() {
   return (
-    <ReviewCard>
-      <SkeletonImage />
-      <ReviewContainer>
-        <TitleContainer />
+    <article>
+      <Flex $dir="col" $gap="lg">
+        {/* 이미지 캐러셀 */}
+        <Skeleton width="100%" height="auto" radius="lg">
+          <Box $w="100%" css={{ aspectRatio: '1 / 1' }} />
+        </Skeleton>
 
-        <ReviewWrapper>
-          <ReviewText />
-          <ReviewText />
-          <ReviewText />
-        </ReviewWrapper>
-      </ReviewContainer>
+        {/* 리뷰어 정보 및 별점 */}
+        <Flex $dir="col" $justify="between" $gap="xs">
+          <Flex $align="center" $gap="xs">
+            <Skeleton width={65} height={18} />
 
-      <PetsitterContainer />
-    </ReviewCard>
+            <Flex $gap="xs">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} width={20} height={20} radius="sm" />
+              ))}
+            </Flex>
+          </Flex>
+
+          {/* 리뷰 본문 */}
+          <Flex $dir="col" $gap="xs">
+            <Skeleton height={16} />
+            <Skeleton height={16} />
+            <Skeleton width="75%" height={16} />
+          </Flex>
+
+          {/* 작성일 */}
+          <Flex $justify="end">
+            <Skeleton width={65} height={14} />
+          </Flex>
+        </Flex>
+
+        {/* 펫시터 카드 */}
+        <Box
+          $p="md"
+          $br="md"
+          css={{
+            border: '2px solid transparent',
+          }}
+        >
+          <Flex $justify="between" $align="center" $gap="sm">
+            <Flex $align="center" $gap="sm">
+              <Skeleton width={40} height={40} radius="full" />
+              <Skeleton width={110} height={16} />
+            </Flex>
+
+            <Skeleton width={90} height={36} radius="md" />
+          </Flex>
+        </Box>
+      </Flex>
+    </article>
   );
 }
-
-const ReviewCard = styled.article`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 16px;
-`;
-
-const pulse = keyframes`
-    50% {
-        opacity:0.5
-    }
-`;
-
-const SkeletonElement = styled.div`
-  background-color: ${({ theme }) => theme.background.box.default.hover};
-  animation: ${pulse} 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; /* pulse 애니메이션 
-       적용 */
-  border-radius: 16px;
-`;
-
-const SkeletonImage = styled(SkeletonElement)`
-  width: 100%;
-  aspect-ratio: 1/1;
-  border-radius: ${({ theme }) => theme.radius.large};
-`;
-
-const ReviewContainer = styled(Column)`
-  gap: 4px;
-`;
-
-const TitleContainer = styled(SkeletonElement)`
-  width: 20%;
-  height: 24px;
-  padding: 8px;
-`;
-
-const ReviewWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`;
-
-const ReviewText = styled(SkeletonElement)`
-  width: 50%;
-  height: 20px;
-`;
-
-const PetsitterContainer = styled(SkeletonElement)`
-  width: 100%;
-  height: 68px;
-`;

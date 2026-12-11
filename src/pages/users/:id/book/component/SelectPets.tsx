@@ -1,56 +1,47 @@
-import { fetcher } from 'api';
-import { CenterContainer, SubTitle } from 'styles/commonStyle';
-import styled from 'styled-components';
-import { useAuthSWRInfinite } from 'hooks/authSWR';
+import { fetcher } from '@/api';
+import { useAuthSWRInfinite } from '@/hooks/authSWR';
 import PetItem from './PetItem';
-import { Pet } from 'types/pet.type';
-import { FiMoreHorizontal } from 'react-icons/fi';
+import type { Pet } from '@/types/pet.type';
+import type { OffsetResponse } from '@/types/common.type';
+import Flex from '@/components/ui/Flex';
+
+const LIMIT = 5;
 
 export default function SelectPets() {
-  const pageSize = 6;
-
-  const getKey = (pageIndex: number, previousPageData: any) => {
+  const getKey = (pageIndex: number, previousPageData: OffsetResponse<Pet> | null) => {
     if (previousPageData && previousPageData.results.length === 0) return null;
-    return `/pets?page=${pageIndex + 1}&pageSize=${pageSize}`;
+    return `/pets?page=${pageIndex + 1}&limit=${LIMIT}`;
   };
 
-  // 내가 가진 펫 가져오기
-  const { data, size, setSize, isLoading } = useAuthSWRInfinite(getKey, fetcher);
+  const { data, size, setSize, error } = useAuthSWRInfinite(getKey, fetcher);
+  const isEnd = data && data[data.length - 1]?.results?.length < LIMIT;
 
-  const isEmpty = data?.[0]?.results?.length === 0;
-  const isEnd = data && data[data.length - 1]?.results?.length < pageSize;
+  if (error) {
+    return (
+      <Flex $justify="center" $align="center">
+        <span>데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span>
+      </Flex>
+    );
+  }
 
   return (
     <>
       {data && data[0].results?.length > 0 && (
-        <Section>
-          <SubTitle>펫 선택</SubTitle>
-          <List>
-            {data &&
-              data[0].results?.length > 0 &&
-              data?.map((page: any) => page?.results.map((pet: Pet) => <PetItem key={pet.id} pet={pet} />))}
-            {!isEnd && (
-              <CenterContainer>
-                <button onClick={() => setSize(size + 1)}>
-                  <FiMoreHorizontal size="40px" color="#279EFF" />
-                </button>
-              </CenterContainer>
-            )}
-          </List>
-        </Section>
+        <Flex as="ul" $gap="lg">
+          {data &&
+            data[0].results?.length > 0 &&
+            data?.map((page) => page?.results.map((pet: Pet) => <PetItem key={pet.id} pet={pet} />))}
+
+          {!isEnd && (
+            <Flex $justify="center" $align="center">
+              <button onClick={() => setSize(size + 1)}>
+                {/* TODO */}
+                {/* <FiMoreHorizontal size="40px" color="#279EFF" /> */}
+              </button>
+            </Flex>
+          )}
+        </Flex>
       )}
     </>
   );
 }
-
-const Section = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-const List = styled.ul`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-`;

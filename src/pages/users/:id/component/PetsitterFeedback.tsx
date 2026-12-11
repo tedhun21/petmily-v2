@@ -1,38 +1,27 @@
-import ReadOnlyRating from '@components/ReadOnlyRating';
-import { MdOutlineRateReview } from 'react-icons/md';
-import styled from 'styled-components';
-import { Row } from 'styles/commonStyle';
+import Flex from '@/components/ui/Flex';
+import { SquarePen } from 'lucide-react';
 
 interface IProps {
-  star: number | null;
+  totalStarSum: number | null;
   reviewCount: number | null;
 }
 
-export function PetsitterFeedback({ star, reviewCount }: IProps) {
-  // 별점, 리뷰
+export function PetsitterFeedback({ totalStarSum, reviewCount }: IProps) {
+  const average =
+    typeof totalStarSum === 'number' && typeof reviewCount === 'number' && reviewCount > 0
+      ? Math.round((totalStarSum / reviewCount) * 10) / 10
+      : null;
   return (
-    <Wrapper>
-      <Item>
-        <span>{star}</span>
-        <ReadOnlyRating size="20px" value={star || 0} />
-      </Item>
-      <Item>
+    <Flex $align="center" $gap="4xl">
+      <Flex $dir="col" $align="center" $gap="sm">
+        <span>{average ?? '-'}</span>
+        {/* TODO */}
+        {/* <ReadOnlyRating size="20px" value={average ?? 0} /> */}
+      </Flex>
+      <Flex $dir="col" $align="center" $gap="sm">
         <span>{reviewCount}</span>
-        <MdOutlineRateReview size="16px" />
-      </Item>
-    </Wrapper>
+        <SquarePen />
+      </Flex>
+    </Flex>
   );
 }
-
-const Wrapper = styled(Row)`
-  width: 100%;
-  align-items: center;
-  gap: 40px;
-`;
-
-const Item = styled.li`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: center;
-`;

@@ -1,6 +1,6 @@
-import NavHeader from '@components/headers/NavHeader';
-import Results from './component/Results';
-import SearchBox from './component/SearchBox';
+import NavHeader from '@/components/headers/NavigationHeader';
+import Results from './components/Results';
+import SearchBox from './components/SearchBox';
 
 export default function SearchPage() {
   return (
@@ -8,6 +8,7 @@ export default function SearchPage() {
       <NavHeader />
 
       <SearchBox />
+
       <Results />
     </>
   );

@@ -1,30 +1,43 @@
+import ChatHeader from './component/ChatHeader';
+import ChatContainer from './component/ChatContainer';
+import MessageInput from './component/MessageInput';
+import styled from '@emotion/styled';
+import ChatProvider from './context/ChatProvider';
 import { useParams, useSearchParams } from 'react-router-dom';
-import styled from 'styled-components';
-
-import ChatSection from './component/ChatSection';
-import ChatProvider from './contexts/ChatProvider';
 
 export default function ChatPage() {
-  const { id: chatRoomId } = useParams();
+  const { id } = useParams();
   const [searchParams] = useSearchParams();
 
-  const opponentIds = searchParams.getAll('opponentIds');
-
-  const isTemp = chatRoomId === 'temp' ? null : chatRoomId;
+  const chatRoomId = id === 'temp' ? undefined : Number(id);
+  const otherUserIds = searchParams.getAll('otherUserIds') ?? [];
 
   return (
-    <ChatProvider value={{ chatRoomId: isTemp, opponentIds }}>
-      <MainContainer>
-        <ChatSection />
-      </MainContainer>
+    <ChatProvider chatRoomId={chatRoomId} otherUserIds={otherUserIds}>
+      <Wrapper>
+        <ChatHeader />
+        <ChatContainer />
+        <MessageInput />
+      </Wrapper>
     </ChatProvider>
   );
 }
 
-const MainContainer = styled.main`
-  position: relative;
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
   height: 100vh;
+
+  > header {
+    flex-shrink: 0; /* 높이가 줄어들지 않도록 고정 */
+  }
+
+  > div {
+    flex-grow: 1; /* 남은 공간을 모두 차지 */
+    overflow: hidden;
+  }
+
+  > footer {
+    flex-shrink: 0;
+  }
 `;

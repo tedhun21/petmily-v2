@@ -1,127 +1,72 @@
 import { Link } from 'react-router-dom';
-import styled from 'styled-components';
-import { TbGenderFemale, TbGenderMale } from 'react-icons/tb';
+import styled from '@emotion/styled';
+import { Mars, Venus } from 'lucide-react';
 
-import { Pet, PetGender, PetSpecies } from 'types/pet.type';
-import { CenterContainer, Column, ImageCentered, RoundedImageWrapper, Row, Texts12h18 } from 'styles/commonStyle';
+import { PetSpecies, type Pet, PetGender } from '@/types/pet.type';
+import { ImageCentered } from '@/styles/commonStyle';
+import Text from '@/components/ui/atoms/Text/Text';
+import Flex from '@/components/ui/Flex';
+import Box from '@/components/ui/Box';
+import Badge from '@/components/ui/atoms/Badge/Badge';
 
-interface PetmilyCardProps {
+interface IProps {
   pet: Pet;
 }
 
-export default function PetmilyCard({ pet }: PetmilyCardProps) {
+export default function PetmilyCard({ pet }: IProps) {
   return (
-    <PetCard to={`/me/${pet?.id}/edit`}>
-      <UpperContainer>
-        <PetImageNameSpecies>
+    <Link to={`/me/pets/${pet?.id}/edit`}>
+      <CardBox $p="md" $br="md">
+        <Flex $dir="col" $gap="lg">
           <PetImage>
             <ImageCentered
               src={
                 pet?.photo
-                  ? `${pet.photo}`
+                  ? pet.photo
                   : pet.species === PetSpecies.DOG
-                    ? '/imgs/DogProfile.png'
+                    ? '/imgs/dog-profile.webp'
                     : pet.species === PetSpecies.CAT
-                      ? '/imgs/CatProfile.png'
+                      ? '/imgs/cat-profile.webp'
                       : undefined
               }
             />
           </PetImage>
-          <PetNameSpecies>
-            <span>{pet?.name}</span>
-            <Species>{pet?.species}</Species>
-          </PetNameSpecies>
-        </PetImageNameSpecies>
-      </UpperContainer>
 
-      <LowerContainer>
-        <PetPropWrapper>
-          <CenterContainer>
-            {pet?.gender === PetGender.MALE ? (
-              <TbGenderMale size="21px" color="white" />
-            ) : pet?.gender === PetGender.FEMALE ? (
-              <TbGenderFemale size="21px" color="white" />
-            ) : null}
-          </CenterContainer>
-        </PetPropWrapper>
+          <Flex $align="end" $gap="lg">
+            <Text $size="2xl">{pet?.name}</Text>
+            <Text $size="sm">{pet?.breed}</Text>
+          </Flex>
 
-        <PetPropWrapper>
-          <span>{pet.age}살</span>
-        </PetPropWrapper>
-        <PetPropWrapper>
-          <span>{pet.weight}kg</span>
-        </PetPropWrapper>
-      </LowerContainer>
-    </PetCard>
+          <Flex $gap="xs">
+            <Badge>
+              {pet?.gender === PetGender.MALE ? <Mars /> : pet?.gender === PetGender.FEMALE ? <Venus /> : null}
+            </Badge>
+
+            <Badge>
+              <span>{pet.age}살</span>
+            </Badge>
+            <Badge>
+              <span>{pet.weight}kg</span>
+            </Badge>
+          </Flex>
+        </Flex>
+      </CardBox>
+    </Link>
   );
 }
 
-const PetCard = styled(Link)`
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px;
-  border: 2px solid ${({ theme }) => theme.line.box.highlight};
-  border-radius: 16px;
-  color: inherit;
-  gap: 8px;
-  box-shadow: ${({ theme }) => theme.shadow.dp01};
-  text-decoration: none;
-
+const CardBox = styled(Box)`
+  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  transition: all 0.2s ease-in-out;
   &:hover {
-    box-shadow: ${({ theme }) => theme.shadow.dp02};
-  }
-
-  &:active {
-    box-shadow: ${({ theme }) => theme.shadow.inset};
-  }
-
-  &:visited {
-    color: inherit;
+    transform: scale(1.02);
   }
 `;
 
-const UpperContainer = styled(Row)`
-  display: flex;
-  justify-content: space-between;
-`;
-
-const PetImageNameSpecies = styled(Row)`
-  gap: 8px;
-  align-items: center;
-`;
-
-const PetNameSpecies = styled(Column)`
-  gap: 4px;
-`;
-
-const Species = styled(Texts12h18)`
-  color: ${({ theme }) => theme.text.inactive};
-`;
-
-const PetImage = styled(RoundedImageWrapper)`
-  width: 50px;
-  height: 50px;
-`;
-
-const LowerContainer = styled.ul`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+const PetImage = styled.div`
+  position: relative;
   width: 100%;
-`;
-
-const PetPropWrapper = styled.li`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 8px;
-  border-radius: 16px;
-  background-color: ${({ theme }) => theme.background.highlight};
-
-  > span {
-    color: white;
-    ${({ theme }) => theme.fontSize.s14h21};
-  }
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
 `;

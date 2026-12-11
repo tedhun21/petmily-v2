@@ -1,18 +1,12 @@
-import styled from 'styled-components';
-import ChatRoomList from './component/ChatRoomList';
-import TopHeader from '@components/headers/TopHeader';
+import ChatRoomList from './components/ChatRoomList';
+import TopHeader from '@/components/headers/components/top-header/TopHeader';
 
 export default function ChatsPage() {
   return (
     <>
-      <Shadow>
-        <TopHeader />
-      </Shadow>
+      <TopHeader />
+
       <ChatRoomList />
     </>
   );
 }
-
-const Shadow = styled.div`
-  box-shadow: ${({ theme }) => theme.shadow.onlyBottom};
-`;
