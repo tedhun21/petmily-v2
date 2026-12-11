@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom';
 import styled from '@emotion/styled';
 
-import Text from '@/components/styled/Text';
-import Flex from '@/components/styled/Flex';
+import Text from '@/components/ui/atoms/Text/Text';
+import Flex from '@/components/ui/Flex';
 
 export default function NotFoundPage() {
   return (
-    <Flex direction="column" justifyContent="center" alignItems="center">
-      <Flex justifyContent="flex-end">
+    <Flex $dir="col" $justify="center" $align="center">
+      <Flex $justify="end">
         <Icon src="/imgs/NotFound.svg" alt="sorry" />
       </Flex>
       <Image src="/imgs/404.svg" alt="Page not found" />
-      <Text size="xl" color="inverse" weight="bold">
+      <Text $size="xl" $color="secondary" $weight="bold">
         요청하신 페이지를 찾을 수 없습니다.
       </Text>
       <Link to="/">

@@ -107,9 +107,8 @@ const handleApiError = (err: unknown, url: string, caller: string) => {
   throw err;
 };
 
-// --- API 요청 함수들 (통합) ---
+// --- API 요청 함수 ---
 
-// GET 요청
 export const fetcher = (url: string) =>
   api
     .get(url)
@@ -122,33 +121,24 @@ export const mapFetcher = (url: string) =>
     .then((res) => res.data)
     .catch((err) => handleApiError(err, url, 'mapFetcher'));
 
-// POST 요청
 export const poster = <T>(url: string, { arg }: { arg: T }) =>
   api
     .post(url, arg)
     .then((res) => res.data)
     .catch((err) => handleApiError(err, url, 'poster'));
 
-export const multipartPoster = (url: string, { arg }: { arg: FormData }) =>
-  api
-    .post(url, arg, { headers: { 'Content-Type': 'multipart/form-data' } })
-    .then((res) => res.data)
-    .catch((err) => handleApiError(err, url, 'multipartPoster'));
-
-// PUT 요청
 export const updater = <T>(url: string, { arg }: { arg: T }) =>
   api
     .put(url, arg)
     .then((res) => res.data)
     .catch((err) => handleApiError(err, url, 'updater'));
 
-export const multipartUpdater = (url: string, { arg }: { arg: FormData }) =>
+export const patcher = <T>(url: string, { arg }: { arg: T }) =>
   api
-    .put(url, arg, { headers: { 'Content-Type': 'multipart/form-data' } })
+    .patch(url, arg)
     .then((res) => res.data)
-    .catch((err) => handleApiError(err, url, 'multipartUpdater'));
+    .catch((err) => handleApiError(err, url, 'patcher'));
 
-// DELETE 요청
 export const deleter = (url: string) =>
   api
     .delete(url)

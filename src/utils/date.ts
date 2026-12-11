@@ -1,11 +1,9 @@
 import dayjs, { Dayjs } from 'dayjs';
-
 import 'dayjs/locale/ko';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import isBetween from 'dayjs/plugin/isBetween';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
-import type { Message, PendingMessage } from '@/types/chat.type';
 
 // Day.js 플러그인 확장 로케일 설정
 dayjs.extend(relativeTime);
@@ -27,13 +25,8 @@ export const dateFormat = (date: string) => {
   return { year, month, day };
 };
 
-/** 요일(월, 화, ...) 반환 */
-export const dayFormat = (date: string) => {
-  return dayjs(date).locale('ko').format('ddd');
-};
-
 /** 시간 범위 문자열 반환 (예 "10:00 ~ 17:00") */
-export const timeRange = (start: string | null, end: string | null) => {
+export const timeRange = (start: string | null, end: string | null, showMeridiem = false) => {
   if (!start || !end) {
     return null;
   }
@@ -41,8 +34,9 @@ export const timeRange = (start: string | null, end: string | null) => {
   const parseFormat = (time: string) => (time.split(':').length === 3 ? 'HH:mm:ss' : 'HH:mm');
 
   // dayjs(문자열, 형식)으로 파싱
-  const formattedStart = dayjs(start, parseFormat(start)).format('HH:mm');
-  const formattedEnd = dayjs(end, parseFormat(end)).format('HH:mm');
+  const format = showMeridiem ? 'A h:mm' : 'HH:mm';
+  const formattedStart = dayjs(start, parseFormat(start)).format(format);
+  const formattedEnd = dayjs(end, parseFormat(end)).format(format);
 
   return `${formattedStart} ~ ${formattedEnd}`;
 };
@@ -116,66 +110,6 @@ export const weekdays = [
 export function formatToLocaleAMPM(dateString: string) {
   return dayjs(dateString).locale('ko').format('A h:mm');
 }
-
-/** 발신자 프로필 사진 표시 여부 */
-export const shouldShowSenderPhoto = (current: Message | PendingMessage, previous?: Message | PendingMessage) => {
-  if (!previous) return true;
-
-  // 1. 이전 메시지와 같은 '분'이 아닐 때 O
-  const isSameMinute = dayjs(current.createdAt).isSame(previous.createdAt, 'minute');
-  // 2. 이전 메시지와 같은 유저가 아닐 때 O
-  const isSameSender = current.sender?.id === previous.sender?.id;
-
-  return !(isSameMinute && isSameSender);
-};
-
-/** 닉네임 표시 여부 */
-export const shouldShowNickname = (current: Message | PendingMessage, previous?: Message | PendingMessage) => {
-  // 이전 메세지가 없을 경우
-  if (!previous) return true;
-
-  // 1. 이전 메시지와 다른 유저일 때 O
-  const isDifferentSender = current.sender?.id !== previous.sender?.id;
-
-  // 2. 요일에 첫번째 일 때 O
-  const isFirstOfDay = !dayjs(current.createdAt).isSame(previous.createdAt, 'day');
-
-  // 3. 이전 메시지와 '분'이 다를 때 O
-  const isDifferentMinute = !dayjs(current.createdAt).isSame(previous.createdAt, 'minute');
-
-  return isDifferentSender || isFirstOfDay || isDifferentMinute;
-};
-
-/** 시간 표시 여부 */
-export const shouldShowTime = (
-  current: Message | PendingMessage,
-  previous?: Message | PendingMessage,
-  next?: Message | PendingMessage,
-) => {
-  // previous 메시지와 '분' 같으면 O
-  const isSameMinutePrev = previous && dayjs(current.createdAt).isSame(previous.createdAt, 'minute');
-  // previous 메시지와 '유저' 같으면 X
-  const isSameSenderPrev = previous && current.sender?.id === previous.sender?.id;
-
-  // next 메시지와 '분'과 같으면 X
-  const isSameMinuteNext = next && dayjs(current.createdAt).isSame(next?.createdAt, 'minute');
-  // next 메시지와 유저와 같으면 X
-  const isSameSenderNext = next && current.sender?.id === next.sender?.id;
-
-  // 이전 메시지와 분은 같지만, 발신자가 다르면 => 시간 표시
-  if (isSameMinutePrev && !isSameSenderPrev) return true;
-
-  // 다음 메시지와 분·발신자가 모두 같으면 => 시간 표시 안 함
-  if (isSameMinuteNext && isSameSenderNext) return false;
-
-  // 그 외에는 시간 표시
-  return true;
-};
-
-/** 날짜 구분선 표시 여부 */
-export const shouldShowDateDivider = (current: Message | PendingMessage, previous?: Message | PendingMessage) => {
-  return !previous || !dayjs(current.createdAt).isSame(previous?.createdAt, 'day');
-};
 
 /** 시간 옵션 리스트 생성 (08:00 ~ 21:30, 30분 간격) */
 export const timeOptions = (): string[] => {

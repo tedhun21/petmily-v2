@@ -26,3 +26,11 @@ dist-ssr
 # env files
 .env.development
 .env.production
+
+# storybook
+*storybook.log
+storybook-static
+
+# AI / Tooling
+.antigravitycli/
+.gemini/

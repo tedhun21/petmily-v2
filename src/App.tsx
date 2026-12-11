@@ -1,10 +1,10 @@
 import { Provider as ReduxProvider } from 'react-redux';
 import { RouterProvider } from 'react-router-dom';
 import { SWRConfig } from 'swr';
-
-import AuthProvider from '@/components/contexts/AuthProvider';
-import SocketProvider from '@/components/contexts/SocketProvider';
-import ThemeProvider from './components/contexts/ThemeProvider';
+import AuthProvider from '@/contexts/AuthProvider';
+import SocketProvider from '@/contexts/SocketProvider';
+import { Toaster } from '@/components/toast/Toaster';
+import ThemeProvider from './contexts/ThemeProvider';
 import store from '@/store';
 import { router } from './routes';
 
@@ -16,6 +16,7 @@ export default function App() {
           <SocketProvider>
             <ThemeProvider>
               <RouterProvider router={router} />
+              <Toaster />
             </ThemeProvider>
           </SocketProvider>
         </AuthProvider>

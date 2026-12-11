@@ -1,32 +1,24 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type ChangeEvent, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-
 import styled from '@emotion/styled';
-
 import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-
 import useSWRMutation from 'swr/mutation';
-import { toast } from 'react-toastify';
-
-import { PiCatBold, PiDogBold } from 'react-icons/pi';
-import { FaXmark } from 'react-icons/fa6';
-import { TbGenderFemale, TbGenderMale } from 'react-icons/tb';
+import { toast } from '@/components/toast/toast';
+import { Cat, Dog, Mars, Venus, X } from 'lucide-react';
 
 import { PetGender, PetSpecies, type PetSpeciesType } from '@/types/pet.type';
-import { multipartPoster } from '@/api';
-import Button from '@/components/styled/Button';
-import { Input } from '@/components/styled/Input';
-import Flex from '@/components/styled/Flex';
-import FixedBottom from '@/components/BottomCTA';
+import { poster } from '@/api';
+import Button from '@/components/ui/atoms/Button/Button';
+import { Input } from '@/components/ui/atoms/Input/Input';
 import { ImageCentered } from '@/styles/commonStyle';
-import Box from '@/components/styled/Box';
-import { IconButton } from '@/components/styled/IconButtonAndLink';
-import { colors } from '@/styles/colors';
-import Text from '@/components/styled/Text';
+import Text from '@/components/ui/atoms/Text/Text';
 import Header from '@/components/headers/Header';
-import BackButton from '@/components/buttons/BackButton';
+import BottomCTA from '@/components/ui/layout/BottomCTA/BottomCTA';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import { BackButton } from '@/components/ui/atoms/Button/Buttons';
 
 const schema = yup.object().shape({
   species: yup.string().oneOf(['dog', 'cat'], '강아지인가요 고양이인가요?').required('이 항목은 필수입니다.'),
@@ -82,7 +74,7 @@ export default function CreatePetPage() {
     return typeof photo === 'string' ? photo : null;
   }, [photo]);
 
-  const { trigger, isMutating } = useSWRMutation('/pets', multipartPoster, {
+  const { trigger, isMutating } = useSWRMutation('/pets', poster, {
     onSuccess: () => {
       navigate('/me');
       toast.success('펫밀리 등록을 완료했어요');
@@ -98,7 +90,7 @@ export default function CreatePetPage() {
     }
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
     if (file) {
@@ -114,12 +106,12 @@ export default function CreatePetPage() {
     }
   };
 
-  const handlePetSpecies = (e: React.MouseEvent<HTMLInputElement>) => {
+  const handlePetSpecies = (e: MouseEvent<HTMLInputElement>) => {
     const value = (e.target as HTMLInputElement).value as PetSpeciesType;
     setValue('species', value);
   };
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = (data: any) => {
     const { photo, ...rest } = data;
     const formData = new FormData();
 
@@ -129,16 +121,24 @@ export default function CreatePetPage() {
       formData.append('file', photo);
     }
 
-    await trigger(formData);
+    trigger(formData);
   };
 
   return (
     <>
-      <Header left={<BackButton />} center={<Text size="lg">나의 펫밀리 등록</Text>} />
+      <Header>
+        <Header.Left>
+          <BackButton />
+        </Header.Left>
+        <Header.Center>
+          <Text $size="lg">나의 펫밀리 등록</Text>
+        </Header.Center>
+      </Header>
+
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* 사진 선택 */}
-        <Box p={40}>
-          <Flex direction="column" alignItems="center" gap="md">
+        <Box $p={40}>
+          <Flex $dir="col" $align="center" $gap="md">
             <div css={{ position: 'relative' }}>
               <PetImageWrapper>
                 <ImageCentered
@@ -146,9 +146,9 @@ export default function CreatePetPage() {
                     previewURL
                       ? previewURL
                       : species === PetSpecies.DOG
-                        ? '/imgs/DogProfile.png'
+                        ? '/imgs/dog-profile.webp'
                         : species === PetSpecies.CAT
-                          ? '/imgs/CatProfile.png'
+                          ? '/imgs/cat-profile.webp'
                           : undefined
                   }
                   alt="pet_photo"
@@ -164,9 +164,9 @@ export default function CreatePetPage() {
               </PetImageWrapper>
               {previewURL && (
                 <Absolute>
-                  <IconButton type="button" onClick={handleDeletePhoto} variant="fill" bgColor={colors.red400}>
-                    <FaXmark size="16px" color="white" />
-                  </IconButton>
+                  <Button type="button" onClick={handleDeletePhoto} variant="error" rounded="full">
+                    <X />
+                  </Button>
                 </Absolute>
               )}
             </div>
@@ -177,10 +177,10 @@ export default function CreatePetPage() {
           </Flex>
         </Box>
 
-        <Box p="lg">
-          <Flex direction="column" gap="xl">
+        <Box $p="lg">
+          <Flex $dir="col" $gap="xl">
             {/* 펫 타입 */}
-            <Box w="100%" br="lg" css={{ overflow: 'hidden' }}>
+            <Box $w="100%" $br="lg" css={{ overflow: 'hidden' }}>
               <Flex>
                 <TypeRadioLabel $isSelected={species === PetSpecies.DOG}>
                   <input
@@ -190,7 +190,7 @@ export default function CreatePetPage() {
                     {...register('species')}
                     onClick={handlePetSpecies}
                   />
-                  <PiDogBold size="24px" color="white" />
+                  <Dog />
                 </TypeRadioLabel>
                 <TypeRadioLabel $isSelected={species === PetSpecies.CAT}>
                   <input
@@ -200,7 +200,7 @@ export default function CreatePetPage() {
                     {...register('species')}
                     onClick={handlePetSpecies}
                   />
-                  <PiCatBold size="24px" color="white" />
+                  <Cat />
                 </TypeRadioLabel>
               </Flex>
             </Box>
@@ -209,7 +209,7 @@ export default function CreatePetPage() {
             <InputWrapper>
               <InputLabel htmlFor="name">이름</InputLabel>
               <InputError>
-                <Input type="text" placeholder="e.g. 도기" {...register('name')} fullWidth />
+                <Input type="text" placeholder="e.g. 도기" {...register('name')} $fullWidth />
                 {errors.name && <Text color="error">{errors.name.message}</Text>}
               </InputError>
             </InputWrapper>
@@ -218,7 +218,7 @@ export default function CreatePetPage() {
             <InputWrapper>
               <InputLabel htmlFor="breed">품종</InputLabel>
               <InputError>
-                <Input type="text" placeholder="e.g. 골든 리트리버, 샴" {...register('breed')} fullWidth />
+                <Input type="text" placeholder="e.g. 골든 리트리버, 샴" {...register('breed')} $fullWidth />
                 {errors.breed && <Text color="error">{errors.breed.message}</Text>}
               </InputError>
             </InputWrapper>
@@ -227,14 +227,14 @@ export default function CreatePetPage() {
             <InputWrapper>
               <InputLabel htmlFor="gender">성별</InputLabel>
               <InputError>
-                <Flex justifyContent="space-around" alignItems="center">
-                  <Flex alignItems="center" gap="sm">
+                <Flex $justify="around" $align="center">
+                  <Flex $align="center" $gap="sm">
                     <input type="radio" value={PetGender.MALE} {...register('gender')} />
-                    <TbGenderMale size="32px" />
+                    <Mars />
                   </Flex>
-                  <Flex alignItems="center" gap="sm">
+                  <Flex $align="center" $gap="sm">
                     <input type="radio" value={PetGender.FEMALE} {...register('gender')} />
-                    <TbGenderFemale size="32px" />
+                    <Venus />
                   </Flex>
 
                   <NeuteringButton htmlFor="neutering-checkbox" $isSelected={neutering}>
@@ -251,11 +251,11 @@ export default function CreatePetPage() {
             <InputWrapper>
               <InputLabel htmlFor="age">나이</InputLabel>
               <InputError>
-                <Flex alignItems="center" gap="md">
-                  <Input id="age" type="number" {...register('age')} fullWidth css={{ textAlign: 'right' }} />
+                <Flex $align="center" $gap="md">
+                  <Input id="age" type="number" {...register('age')} $fullWidth css={{ textAlign: 'right' }} />
                   <span>살</span>
                 </Flex>
-                {errors.age && <Text color="error">{errors.age.message}</Text>}
+                {errors.age && <Text $color="error">{errors.age.message}</Text>}
               </InputError>
             </InputWrapper>
 
@@ -263,15 +263,15 @@ export default function CreatePetPage() {
             <InputWrapper>
               <InputLabel htmlFor="weight">몸무게</InputLabel>
               <InputError>
-                <Flex alignItems="center" gap="sm">
-                  <Input id="weight" type="number" {...register('weight')} fullWidth css={{ textAlign: 'right' }} />
+                <Flex $align="center" $gap="sm">
+                  <Input id="weight" type="number" {...register('weight')} $fullWidth css={{ textAlign: 'right' }} />
                   <span>kg</span>
                 </Flex>
-                {errors.weight && <Text color="error">{errors.weight.message}</Text>}
+                {errors.weight && <Text $color="error">{errors.weight.message}</Text>}
               </InputError>
             </InputWrapper>
 
-            {/* 펫소개 */}
+            {/* 소개 */}
             <InputWrapper>
               <InputLabel htmlFor="body">소개</InputLabel>
               <PetTextarea rows={5} {...register('body')} />
@@ -279,11 +279,11 @@ export default function CreatePetPage() {
           </Flex>
         </Box>
 
-        <FixedBottom hasSafeAreaPadding={true}>
-          <Button type="submit" loading={isMutating} disabled={isMutating} variant="primary" size="lg" fullWidth>
+        <BottomCTA>
+          <Button type="submit" loading={isMutating} disabled={isMutating} variant="accent" size="lg" fullWidth>
             펫 등록하기
           </Button>
-        </FixedBottom>
+        </BottomCTA>
       </form>
     </>
   );
@@ -305,7 +305,7 @@ export const Absolute = styled.div`
 
 export const InputWrapper = styled.div`
   display: flex;
-  align-items: baseline;
+  align-items: center;
   width: 100%;
 
   & > label {
@@ -333,14 +333,22 @@ export const TypeRadioLabel = styled.label<{ $isSelected?: boolean }>`
   align-items: center;
   padding: ${({ theme }) => theme.space.sm};
   background-color: ${({ theme, $isSelected }) =>
-    $isSelected ? theme.colors.background.box.accent.primary : theme.colors.background.box.accent.disabled};
-
+    $isSelected ? theme.colors.background.box.accent : theme.colors.background.box.default};
+  color: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.text.white : theme.colors.text.default)};
   transition: 0.3s ease-in-out;
   cursor: pointer;
 
-  &:hover {
-    background-color: ${({ theme, $isSelected }) => ($isSelected ? '' : theme.colors.background.box.accent.hover)};
-  }
+  ${({ theme, $isSelected }) =>
+    !$isSelected &&
+    `
+    &:hover {
+      background-color: color-mix(
+        in oklab,
+        ${theme.colors.background.box.default},
+        ${theme.mode === 'dark' ? 'white 10%' : 'black 5%'}
+      );
+    }
+  `}
 `;
 
 export const GenderRadioLabel = styled.label`
@@ -349,24 +357,53 @@ export const GenderRadioLabel = styled.label`
 
 export const NeuteringButton = styled.label<{ $isSelected: boolean }>`
   background-color: ${({ theme, $isSelected }) =>
-    $isSelected ? theme.colors.background.box.accent.primary : theme.colors.background.box.default.primary};
+    $isSelected ? theme.colors.background.box.accent : theme.colors.background.box.default};
   padding: ${({ theme }) => `${theme.space.sm} ${theme.space.lg}`};
   border-radius: ${({ theme }) => theme.radius.sm};
+  color: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.text.white : theme.colors.text.default)};
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
+  ${({ theme, $isSelected }) =>
+    `background-color:${$isSelected ? theme.colors.background.badge.accent : theme.colors.background.badge.secondary}`}
 
-  &:hover {
-    background-color: ${({ theme, $isSelected }) =>
-      $isSelected ? theme.colors.background.box.accent.hover : theme.colors.background.box.default.hover};
-  }
+  ${({ theme }) =>
+    `
+    &:hover {
+      background-color: color-mix(
+        in oklab,
+        ${theme.colors.background.box.default},
+        ${theme.mode === 'dark' ? 'white 10%' : 'black 5%'}
+      );
+    }
+  `}
 `;
 
 export const PetTextarea = styled.textarea`
   flex: auto;
   width: 100%;
   padding: ${({ theme }) => theme.space.sm};
-  background-color: ${({ theme }) => theme.colors.background.input.primary};
-  border: 1px solid ${({ theme }) => theme.colors.line.input.primary};
+  background-color: ${({ theme }) => theme.colors.background.input.default};
+  border: 1px solid ${({ theme }) => theme.colors.line.input};
+  border-color: ${({ theme }) => theme.colors.line.input.default};
   border-radius: ${({ theme }) => theme.radius.md};
   color: inherit;
+  &:focus {
+    outline: none;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(
+      in oklab,
+      ${({ theme }) => theme.colors.background.input.default},
+      ${({ theme }) => (theme.mode === 'light' ? 'black' : 'white')} 5%
+    );
+  }
+
+  &:focus {
+    border-color: color-mix(
+      in oklab,
+      ${({ theme }) => theme.colors.line.input.default},
+      ${({ theme }) => (theme.mode === 'light' ? 'black' : 'white')} 30%
+    );
+  }
 `;

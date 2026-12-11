@@ -6,16 +6,17 @@ import { useAuthSWRInfinite } from '@/hooks/authSWR';
 
 import { fetcher } from '@/api';
 import Spinner from '@/components/Spinner';
-import Flex from '@/components/styled/Flex';
+import Flex from '@/components/ui/Flex';
 
-const PAGE_SIZE = 10;
+const LIMIT = 10;
 
+// TODO
 export default function MySchedule() {
   const { ref, inView } = useInView();
 
   const getKey = (pageIndex: number, previousPageData: any) => {
     if (previousPageData && !previousPageData.results.length) return null;
-    return `/reservations?page=${pageIndex + 1}&pageSize=${PAGE_SIZE}`;
+    return `/reservations?page=${pageIndex + 1}&limit=${LIMIT}`;
   };
 
   const { data, size, setSize, isLoading, isValidating, error } = useAuthSWRInfinite(getKey, fetcher);
@@ -33,15 +34,15 @@ export default function MySchedule() {
 
   if (error) {
     return (
-      <Flex justifyContent="center" alignItems="center">
-        <span>Failed to load schedule.</span>
+      <Flex $justify="center" $align="center">
+        <span>데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span>
       </Flex>
     );
   }
 
   if (isEmpty) {
     return (
-      <Flex justifyContent="center" alignItems="center">
+      <Flex $justify="center" $align="center">
         <span>No Schedule</span>
       </Flex>
     );
@@ -55,7 +56,7 @@ export default function MySchedule() {
 
       {!isEnd && (
         <div ref={ref}>
-          <Flex justifyContent="center" alignItems="center">
+          <Flex $justify="center" $align="center">
             <Spinner color="#279EFF" />
           </Flex>
         </div>

@@ -1,64 +1,60 @@
-import { PiCatBold, PiDogBold } from 'react-icons/pi';
 import styled from '@emotion/styled';
-import Text from '@/components/styled/Text';
+import { Cat, Dog } from 'lucide-react';
 import { PetSpecies } from '@/types/pet.type';
-import type { PetSpeciesType } from '@/types/pet.type';
-import { timeRange, weekdays } from '@/utils/date';
-import Box from '@/components/styled/Box';
-import { Label } from '@/components/styled/Label';
 import type { Petsitter } from '@/types/user.type';
-import Flex from '@/components/styled/Flex';
+import { timeRange, weekdays } from '@/utils/date';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import Badge from '@/components/ui/atoms/Badge/Badge';
 
 export default function MyPetsitterSettings({ petsitter }: { petsitter: Petsitter }) {
   return (
     <InfoList>
       {petsitter?.possiblePetSpecies && (
-        <Box p="md" br="lg" bgColor="background.box.default.primary">
-          <Flex direction="column" gap="md">
+        <Box $p="md" $br="lg" $bg="default">
+          <Flex $dir="col" $gap="md">
             <span>케어 가능 동물</span>
             <ItemWrapper>
-              {petsitter.possiblePetSpecies.map((species: PetSpeciesType) => (
-                <Label key={species} size="sm" borderRadius="lg" color="blue">
+              {petsitter.possiblePetSpecies.map((species: PetSpecies) => (
+                <Badge key={species} variant="default">
                   {species === PetSpecies.DOG ? (
-                    <PiDogBold size="20px" color="white" />
+                    <>
+                      <Dog /> 강아지
+                    </>
                   ) : species === PetSpecies.CAT ? (
-                    <PiCatBold size="20px" color="white" />
+                    <>
+                      <Cat /> 고양이
+                    </>
                   ) : null}
-                </Label>
+                </Badge>
               ))}
             </ItemWrapper>
           </Flex>
         </Box>
       )}
       {petsitter?.possibleLocations && (
-        <Box p="md" br="lg" bgColor="background.box.default.primary">
-          <Flex direction="column" gap="md">
+        <Box $p="md" $br="lg" $bg="default">
+          <Flex $dir="col" $gap="md">
             <span>케어 가능 지역</span>
             <ItemWrapper>
               {petsitter.possibleLocations.map((location: string) => (
-                <Label key={location} size="sm" borderRadius="lg" color="blue">
-                  <Text size="sm" color="white">
-                    {location}
-                  </Text>
-                </Label>
+                <Badge key={location}>{location}</Badge>
               ))}
             </ItemWrapper>
           </Flex>
         </Box>
       )}
       {petsitter?.possibleDays && (
-        <Box p="md" br="lg" bgColor="background.box.default.primary">
-          <Flex direction="column" gap="md">
+        <Box $p="md" $br="lg" $bg="default">
+          <Flex $dir="col" $gap="md">
             <span>케어 가능 요일</span>
             <ItemWrapper>
               {petsitter.possibleDays.map((day: string) => {
                 const matchedDay = weekdays.find((weekday) => weekday.value === day);
                 return (
-                  <Label key={day} size="sm" borderRadius="lg" color="blue">
-                    <Text size="sm" color="white">
-                      {matchedDay?.label}
-                    </Text>
-                  </Label>
+                  <Badge key={day} variant="default">
+                    {matchedDay?.label}
+                  </Badge>
                 );
               })}
             </ItemWrapper>
@@ -66,14 +62,12 @@ export default function MyPetsitterSettings({ petsitter }: { petsitter: Petsitte
         </Box>
       )}
       {petsitter?.possibleStartTime && petsitter?.possibleEndTime && (
-        <Box p="md" br="lg" bgColor="background.box.default.primary">
-          <Flex direction="column" gap="md">
+        <Box $p="md" $br="lg" $bg="default">
+          <Flex $dir="col" $gap="md">
             <span>케어 가능 시간</span>
-            <Label size="sm" borderRadius="lg" color="blue">
-              <Text size="sm" color="white">
-                {timeRange(petsitter?.possibleStartTime, petsitter?.possibleEndTime)}
-              </Text>
-            </Label>
+            <Badge variant="default">
+              <span>{timeRange(petsitter?.possibleStartTime, petsitter?.possibleEndTime)}</span>
+            </Badge>
           </Flex>
         </Box>
       )}
@@ -90,5 +84,5 @@ const InfoList = styled.ul`
 const ItemWrapper = styled.ul`
   display: flex;
   flex-wrap: wrap;
-  gap: ${({ theme }) => theme.space.xs};
+  gap: ${({ theme }) => theme.space.sm};
 `;

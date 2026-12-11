@@ -1,35 +1,41 @@
-import type { CoreType, DayOfWeekType } from './common.type';
-import type { Pet, PetSpeciesType } from './pet.type';
+import type { CoreType, DayOfWeek } from './common.type';
+import type { Pet, PetSpecies } from './pet.type';
 
 export const UserRole = {
   USER: 'user',
   CLIENT: 'client',
   PETSITTER: 'petsitter',
 } as const;
-export type UserRoleType = (typeof UserRole)[keyof typeof UserRole];
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
 export interface User extends CoreType {
   username: string;
   nickname: string;
   email: string;
-  role: UserRoleType;
+  role: UserRole;
+  zipcode: string;
   address: string;
   detailAddress: string;
   phone: string;
   photo?: string;
   body?: string;
+  petsitterProfile?: Petsitter;
+  clientProfile?: Client;
 }
 
-export interface Petsitter extends User {
+export interface Client {
+  user: User;
+  pets: Pet[];
+}
+
+export interface Petsitter {
+  user: User;
   possibleStartTime?: string;
   possibleEndTime?: string;
-  possibleDays?: DayOfWeekType[];
+  possibleDays?: DayOfWeek[];
   possibleLocations?: string[];
-  possiblePetSpecies?: PetSpeciesType[];
+  possiblePetSpecies?: PetSpecies[];
   star?: number;
   reviewCount?: number;
-}
-
-export interface Client extends User {
-  pets?: Pet[];
+  distribution?: { star: number; count: number }[];
 }

@@ -1,75 +1,45 @@
-import React, { createContext, useContext, useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { useChatSocket } from '../hooks/useChatSocket';
-import type { ChatRoom, ChatMember, Message, PendingMessage, ChatMessage } from '@/types/chat.type';
-import useChatRoom from '../hooks/useChatRoom';
-import { useChatReadStatus } from '../hooks/useChatReadStatus';
-import useMessages from '../hooks/useMessages';
-import type { CursorResponse } from '@/types/common.type';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import useChatRoom, { type UseChatRoomReturn } from '../hooks/useChatRoom';
+import useMessages, { type UseMessagesResult } from '../hooks/useMessages';
 
 // --- Contexts and Types ---
 
-export interface ChatRoomContextProps {
-  chatRoom: ChatRoom | undefined;
-  meMember: ChatMember | undefined;
-  otherMembers: ChatMember[] | undefined;
-}
+export interface ChatRoomContextProps extends UseChatRoomReturn {}
 export const ChatRoomContext = createContext<ChatRoomContextProps | null>(null);
 
-export interface ChatMessagesContextProps {
-  messages: (Message | PendingMessage)[];
-  isValidating: boolean;
-  hasNextPage: boolean;
-  setSize: (size: number | ((size: number) => number)) => Promise<CursorResponse<ChatMessage>[] | undefined>;
-  isCurrentBatchLoaded: boolean;
-}
+interface ChatMessagesContextProps extends UseMessagesResult {}
 export const ChatMessagesContext = createContext<ChatMessagesContextProps | null>(null);
-
-export interface ChatActionsContextProps {
-  sendMessage: (messageContent: string, retryTempId?: string) => void;
-  onMessageVisible: (messageId: number, messageCreatedAt: string) => void;
-  removePendingMessage: (tempId: string) => void;
-}
-export const ChatActionsContext = createContext<ChatActionsContextProps | null>(null);
 
 // --- Provider Component ---
 
-export default function ChatProvider({ children }: { children: React.ReactNode }) {
-  const { id } = useParams();
-  const [searchParams] = useSearchParams();
-  const opponentIds = useMemo(() => searchParams.getAll('opponentIds'), [searchParams]);
+interface ChatProviderProps {
+  children: ReactNode;
+  chatRoomId?: number;
+  otherUserIds?: string[];
+}
 
-  const chatRoomId = id === 'temp' ? undefined : Number(id);
-
-  const { chatRoom, meMember, otherMembers, updateMemberRead } = useChatRoom({ opponentIds, chatRoomId });
+export default function ChatProvider({ children, chatRoomId, otherUserIds }: ChatProviderProps) {
+  const { chatRoom, meMember, otherMembers, markMessageAsRead } = useChatRoom({
+    chatRoomId,
+    otherUserIds,
+  });
 
   const {
     messages,
-    hasNextPage,
-    isValidating,
-    isCurrentBatchLoaded,
+    latestReceivedMessage,
+    clearLatestReceivedMessage,
+    //
+    sendMessage,
+    deletePendingMessage,
+    //
     setSize,
-    addPendingMessage,
-    removePendingMessage,
-    commitMessage,
-    updatePendingMessageStatus,
-    addIncomingMessage,
+    isValidating,
+    hasNextPage,
+    isCurrentBatchLoaded,
   } = useMessages({
     chatRoomId: chatRoom?.id,
+    otherUserIds,
   });
-
-  const { sendMessage, updateReadStatus } = useChatSocket({
-    chatRoomId: chatRoom?.id,
-    meMember,
-    otherMembers,
-    updateMemberRead,
-    addPendingMessage,
-    commitMessage,
-    updatePendingMessageStatus,
-    addIncomingMessage,
-  });
-
-  const { onMessageVisible } = useChatReadStatus({ updateReadStatus });
 
   // --- Memoized Context Values ---
   const roomValue = useMemo(
@@ -77,31 +47,43 @@ export default function ChatProvider({ children }: { children: React.ReactNode }
       chatRoom,
       meMember,
       otherMembers,
+      markMessageAsRead,
     }),
-    [chatRoom, meMember, otherMembers],
+    [chatRoom, meMember, otherMembers, markMessageAsRead],
   );
 
   const messagesValue = useMemo(
     () => ({
       messages,
+      latestReceivedMessage,
+      clearLatestReceivedMessage,
+      //
+      sendMessage,
+      deletePendingMessage,
+      //
       setSize,
       isValidating,
       hasNextPage,
       isCurrentBatchLoaded,
     }),
-    [messages, setSize, isValidating, hasNextPage, isCurrentBatchLoaded],
-  );
-
-  const actionsValue = useMemo(
-    () => ({ sendMessage, onMessageVisible, removePendingMessage }),
-    [sendMessage, onMessageVisible, removePendingMessage],
+    [
+      messages,
+      latestReceivedMessage,
+      clearLatestReceivedMessage,
+      //
+      sendMessage,
+      deletePendingMessage,
+      //
+      setSize,
+      isValidating,
+      hasNextPage,
+      isCurrentBatchLoaded,
+    ],
   );
 
   return (
     <ChatRoomContext.Provider value={roomValue}>
-      <ChatMessagesContext.Provider value={messagesValue}>
-        <ChatActionsContext.Provider value={actionsValue}>{children}</ChatActionsContext.Provider>
-      </ChatMessagesContext.Provider>
+      <ChatMessagesContext.Provider value={messagesValue}>{children}</ChatMessagesContext.Provider>
     </ChatRoomContext.Provider>
   );
 }
@@ -116,11 +98,5 @@ export const useChatRoomContext = () => {
 export const useChatMessagesContext = () => {
   const context = useContext(ChatMessagesContext);
   if (!context) throw new Error('useChatMessagesContext must be used within a ChatProvider');
-  return context;
-};
-
-export const useChatActionsContext = () => {
-  const context = useContext(ChatActionsContext);
-  if (!context) throw new Error('useChatActionsContext must be used within a ChatProvider');
   return context;
 };

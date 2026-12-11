@@ -1,40 +1,41 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import styled from '@emotion/styled';
-import { toast } from 'react-toastify';
+import { toast } from '@/components/toast/toast';
 
+import { setAccessToken } from '@/store/slices/authSlice';
 import { useAuthSWR, useAuthSWRMutation } from '@/hooks/authSWR';
-import { fetcher, updater } from '@/api';
-import { UserRole } from '@/types/user.type';
+import { fetcher, patcher } from '@/api';
+import { UserRole, type UserRoleType } from '@/types/user.type';
 import Spinner from '@/components/Spinner';
-import Flex from '@/components/styled/Flex';
-import type { RootState } from '@/store';
+import Flex from '@/components/ui/Flex';
 
 export default function RedirectPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const dispatch = useDispatch();
+  const accessToken = searchParams.get('access_token');
 
-  const { accessToken } = useSelector((state: RootState) => state.auth);
+  const { data: me } = useAuthSWR(accessToken ? '/users/me' : null, fetcher);
 
-  const { data: me, error } = useAuthSWR(accessToken ? '/users/me' : null, fetcher, {});
+  const { trigger: updateUserRole } = useAuthSWRMutation(me ? `/users/${me.id}` : null, patcher);
 
-  // 유저 role update
-  const { trigger: updateUserRole } = useAuthSWRMutation(me ? `/users/${me.id}` : null, updater);
+  const handleRoleChange = async (role: UserRoleType) => {
+    try {
+      const formData = new FormData();
+      formData.append('data', JSON.stringify({ role }));
 
-  const handleClientOAuth = async () => {
-    const formData = new FormData();
-
-    formData.append('data', JSON.stringify({ role: UserRole.CLIENT }));
-
-    await updateUserRole(formData);
-  };
-
-  const handlePetsitterOAuth = async () => {
-    const formData = new FormData();
-
-    formData.append('data', JSON.stringify({ role: UserRole.PETSITTER }));
-
-    await updateUserRole(formData);
+      const result = await updateUserRole(formData);
+      if (result && result.access_token) {
+        dispatch(setAccessToken(result.access_token));
+        navigate('/', { replace: true });
+        toast.success('환영해요!');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('역할 변경 중 오류가 발생했습니다.');
+    }
   };
 
   useEffect(() => {
@@ -44,21 +45,21 @@ export default function RedirectPage() {
     }
   }, [me, navigate]);
 
-  if (!me && !error) {
+  if (!me) {
     return <Spinner />;
   }
 
   return (
-    <Flex as="main" justifyContent="center" alignItems="center">
+    <Flex as="main" $justify="center" $align="center" css={{ height: '100%' }}>
       {me && me.role === UserRole.USER ? (
-        <Flex direction="column" gap="3xl">
-          <ImageButton onClick={handleClientOAuth}>
+        <Flex $dir="col" $gap="3xl">
+          <ImageButton onClick={() => handleRoleChange(UserRole.CLIENT)}>
             <Image src="/imgs/Signupforclient.png" alt="보호자로 가입하기" />
-            <ClientSign>보호자로 가입하기</ClientSign>
+            <Title>보호자로 가입하기</Title>
           </ImageButton>
-          <ImageButton onClick={handlePetsitterOAuth}>
+          <ImageButton onClick={() => handleRoleChange(UserRole.PETSITTER)}>
             <Image src="/imgs/Signupforpetsitter.png" alt="펫시터로 가입하기" />
-            <PetsitterSign>펫시터로 가입하기</PetsitterSign>
+            <Title>펫시터로 가입하기</Title>
           </ImageButton>
         </Flex>
       ) : null}
@@ -85,26 +86,15 @@ const ImageButton = styled.button`
   }
 `;
 
-const ClientSign = styled.div`
+const Title = styled.div`
   position: absolute;
   top: 50%;
   left: 50%;
   width: 100%;
   transform: translate(-50%, -50%);
-  color: black;
+  color: ${({ theme }) => theme.colors.text.default};
   font-weight: ${({ theme }) => theme.fontWeight.bold};
   text-align: center;
-  pointer-events: none;
-
-  ${({ theme }) => theme.typeScale.lg};
-`;
-
-const PetsitterSign = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
   pointer-events: none;
 
   ${({ theme }) => theme.typeScale.lg};

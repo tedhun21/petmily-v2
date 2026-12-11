@@ -1,21 +1,17 @@
 import { useRef, useState, useLayoutEffect } from 'react';
-
 import styled from '@emotion/styled';
-import { PiStarFill } from 'react-icons/pi';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
-
 import { dateAgo } from '@/utils/date';
-import { ImageCentered, RoundedImageWrapper } from '@/styles/commonStyle';
+import { ImageCentered, ImageWrapper } from '@/styles/commonStyle';
 import type { Review } from '@/types/review.type';
-import Text from '@/components/styled/Text';
-
-import Flex from '@/components/styled/Flex';
-import Link from '@/components/styled/Link';
-import Box from '@/components/styled/Box';
-import Button from '@/components/styled/Button';
+import Text from '@/components/ui/atoms/Text/Text';
+import Button from '@/components/ui/atoms/Button/Button';
+import Flex from '@/components/ui/Flex';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 
 interface ReviewPhotoCardProps {
   review: Review;
@@ -29,7 +25,7 @@ export default function PhotoReviewCard({ review }: ReviewPhotoCardProps) {
   const textRef = useRef<HTMLDivElement>(null);
 
   const {
-    reservation: { client, petsitter },
+    reservation: { clientUser, petsitterUser },
   } = review;
 
   const handleRestOpen = () => {
@@ -49,41 +45,35 @@ export default function PhotoReviewCard({ review }: ReviewPhotoCardProps) {
 
   return (
     <article>
-      <Flex direction="column" gap="lg">
+      <Flex $dir="col" $gap="lg">
         {/* 이미지 캐러셀 */}
         <Swiper
           pagination={{
             dynamicBullets: true,
           }}
           modules={[Pagination]}
-          style={{ width: '100%', borderRadius: '16px' }}
+          style={{ width: '100%' }}
         >
           {review?.photos &&
             review.photos.map((photo: string, index: number) => (
               <SwiperSlide key={index}>
-                <Box
-                  w="100%"
-                  br="lg"
+                <ImageWrapper
                   css={{
-                    position: 'relative',
-                    overflow: 'hidden',
-                    aspectRatio: '1/1',
-                    objectFit: 'cover',
+                    aspectRatio: '4/5',
                   }}
                 >
                   <ImageCentered src={`${photo}`} alt={`review_photo_${index}`} />
-                </Box>
+                </ImageWrapper>
               </SwiperSlide>
             ))}
         </Swiper>
 
-        <Flex direction="column" justifyContent="space-between" gap="xs">
-          <Flex alignItems="center">
-            <Flex alignItems="center" gap="xs">
-              <Text size="base">{client?.nickname.slice(0, 2) + '*****'}</Text>
-              {Array.from({ length: review?.star }).map((_, index) => (
-                <PiStarFill key={index} size="28px" color="#279EFF" />
-              ))}
+        <Flex $dir="col" $justify="between" $gap="xs">
+          <Flex $align="center">
+            <Flex $align="center" $gap="xs">
+              <Text $size="base">{clientUser?.nickname.slice(0, 2) + '*****'}</Text>
+              {/* TODO */}
+              {/* <ProgressIcon value={}/> */}
             </Flex>
           </Flex>
           <div>
@@ -96,22 +86,20 @@ export default function PhotoReviewCard({ review }: ReviewPhotoCardProps) {
               </Button>
             )}
           </div>
-          <Text size="xs">{dateAgo(review.createdAt)}</Text>
+          <Text $size="xs">{dateAgo(review.createdAt)}</Text>
         </Flex>
 
         {/* 펫시터 카드 */}
         <PetsitterContainer>
-          <Flex alignItems="center" gap="sm">
+          <Flex $align="center" $gap="sm">
             <PetsitterImage>
-              <ImageCentered
-                src={petsitter?.photo ? `${petsitter.photo}` : '/imgs/DefaultUserProfile.jpg'}
-                alt="petsitter_photo"
-              />
+              <ImageCentered src={petsitterUser?.photo ?? '/imgs/user-profile.webp'} alt="petsitter_photo" />
             </PetsitterImage>
-            <span>{petsitter?.nickname} 펫시터님</span>
+            <span>{petsitterUser?.nickname} 펫시터님</span>
           </Flex>
-          <Link to={`/users/${petsitter?.id}`} type="text">
-            자세히 보기
+
+          <Link to={`/users/${petsitterUser?.id}`}>
+            <ChevronRight />
           </Link>
         </PetsitterContainer>
       </Flex>
@@ -132,19 +120,19 @@ const ReviewText = styled.p<{ limitLines: number; isExpanded: boolean }>`
   ${({ theme }) => theme.typeScale.base};
 `;
 
-// TODO: border
 const PetsitterContainer = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: ${({ theme }) => theme.space.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box.active};
+  border: 2px solid ${({ theme }) => theme.colors.line.box};
   border-radius: ${({ theme }) => theme.radius.md};
   gap: ${({ theme }) => theme.space.sm};
 `;
 
-const PetsitterImage = styled(RoundedImageWrapper)`
+const PetsitterImage = styled(ImageWrapper)`
   width: 40px;
   height: 40px;
-  border: 2px solid ${({ theme }) => theme.colors.line.box.primary};
+  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border-radius: ${({ theme }) => theme.radius.md};
 `;

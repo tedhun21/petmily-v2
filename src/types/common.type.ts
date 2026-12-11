@@ -6,12 +6,12 @@ export interface CoreType {
 
 export interface OffsetResponse<T> {
   results: T[];
-  pagination: { page: number; pageSize: number; total: number; totalPages: number };
+  pagination: { page: number; limit: number; total: number; totalPages: number };
 }
 
 export interface CursorResponse<T> {
   results: T[];
-  pagination: { hasNextPage: boolean; nextCursor: { id: number; createdAt: string } };
+  pagination: { hasNextPage: boolean; nextCursor?: { id?: number; date?: string } };
 }
 
 export const DayOfWeek = {
@@ -23,4 +23,4 @@ export const DayOfWeek = {
   SAT: 'sat',
   SUN: 'sun',
 } as const;
-export type DayOfWeekType = (typeof DayOfWeek)[keyof typeof DayOfWeek];
+export type DayOfWeek = (typeof DayOfWeek)[keyof typeof DayOfWeek];

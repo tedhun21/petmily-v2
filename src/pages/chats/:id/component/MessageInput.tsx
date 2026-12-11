@@ -1,37 +1,58 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, useState, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { IoMdArrowRoundUp } from 'react-icons/io';
-import Box from '@/components/styled/Box';
-import Flex from '@/components/styled/Flex';
-import { IconButton } from '@/components/styled/IconButtonAndLink';
 import styled from '@emotion/styled';
-import { colors } from '@/styles/colors';
-import { useChatActionsContext } from '../context/ChatProvider';
+import { ArrowUp } from 'lucide-react';
+import { useChatMessagesContext, useChatRoomContext } from '../context/ChatProvider';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import Button from '@/components/ui/atoms/Button/Button';
+import type { MessagePayload } from '../hooks/useMessages';
+import { MessageStatus } from '@/types/chat.type';
 
 export default function MessageInput() {
   const { register, setValue, handleSubmit, watch } = useForm<{ message: string }>();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
-  const { sendMessage } = useChatActionsContext();
+  const { meMember } = useChatRoomContext();
+  const { sendMessage } = useChatMessagesContext();
+  const [isSending, setIsSending] = useState(false);
 
   const { ref: rhfRef, ...rest } = register('message');
 
   const message = watch('message');
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (formRef.current && e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       formRef.current.requestSubmit();
     }
   }, []);
 
-  const onSubmit = (data: { message: string }) => {
+  const onSubmit = async (data: { message: string }) => {
+    if (isSending) return;
+
     const trimmed = data.message.trim();
     if (trimmed.length === 0) return;
+
+    const sender = meMember?.user;
+    if (!sender) return;
+
+    const messagePayload: MessagePayload = {
+      tempId: crypto.randomUUID(),
+      content: trimmed,
+      status: MessageStatus.SENDING,
+      sender,
+    };
+
     setValue('message', '');
 
-    sendMessage(trimmed);
+    try {
+      setIsSending(true);
+      await sendMessage(messagePayload);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   // 높이를 조절하는 로직
@@ -45,8 +66,8 @@ export default function MessageInput() {
   return (
     <footer>
       <form ref={formRef} onSubmit={handleSubmit(onSubmit)}>
-        <Box p="md" bgColor="background.box.default.primary">
-          <Flex alignItems="flex-end" gap="sm">
+        <Box $p="md" $bg="default">
+          <Flex $align="end" $gap="sm">
             <TextArea
               rows={1}
               placeholder="메시지 보내기"
@@ -58,9 +79,9 @@ export default function MessageInput() {
               onKeyDown={handleKeyDown}
             />
 
-            <IconButton type="submit" variant="fill" size="sm" bgColor={colors.blue400} shape="circle">
-              <IoMdArrowRoundUp size="24px" color="white" />
-            </IconButton>
+            <Button type="submit" variant="accent" size="icon-lg" rounded="full" disabled={isSending}>
+              <ArrowUp />
+            </Button>
           </Flex>
         </Box>
       </form>
@@ -74,7 +95,7 @@ const TextArea = styled.textarea`
   color: inherit;
   outline: none;
   background-color: ${({ theme }) => theme.colors.background.layer0};
-  border: 2px solid ${({ theme }) => theme.colors.line.input.primary};
+  border: 2px solid ${({ theme }) => theme.colors.line.input};
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: ${({ theme }) => `${theme.space.sm} ${theme.space.lg}`};
   ${({ theme }) => theme.typeScale.lg};

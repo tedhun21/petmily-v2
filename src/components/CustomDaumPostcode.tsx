@@ -1,9 +1,7 @@
 import { useContext, useEffect, useRef } from 'react';
-import { ThemeContext } from './contexts/ThemeProvider';
+import { ThemeContext } from '../contexts/ThemeProvider';
 
-// -------------------------------------------------------------------
-// 1. Daum Postcode API가 반환하는 주소 데이터 타입 정의
-// -------------------------------------------------------------------
+// Daum Postcode API가 반환하는 주소 데이터 타입 정의
 export interface PostcodeData {
   address: string;
   addressType: 'R' | 'J';
@@ -14,9 +12,7 @@ export interface PostcodeData {
   [key: string]: unknown;
 }
 
-// -------------------------------------------------------------------
-// 2. Window 객체에 추가되는 Daum Postcode 객체 타입 정의
-// -------------------------------------------------------------------
+// Window 객체에 추가되는 Daum Postcode 객체 타입 정의
 interface PostcodeTheme {
   bgColor: string;
   searchBgColor: string;
@@ -52,7 +48,6 @@ declare global {
     };
   }
 }
-// -------------------------------------------------------------------
 
 interface IProps {
   width?: string;
@@ -145,7 +140,7 @@ export default function CustomDaumPostcode({ width = '100%', height = 'auto', ma
         width: width ? `${width}px` : '100%',
         height: 'auto',
         maxHeight,
-        overflow: 'auto', // 내부 스크롤
+        overflow: 'auto',
       }}
     />
   );

@@ -1,27 +1,25 @@
 import { useEffect } from 'react';
-
 import styled from '@emotion/styled';
 import { useInView } from 'react-intersection-observer';
-
 import { useAuthSWRInfinite } from '@/hooks/authSWR';
 import PetmilyCard from './PetmilyCard';
 import { fetcher } from '@/api';
 import Spinner from '@/components/Spinner';
 import type { Pet } from '@/types/pet.type';
-import Flex from '@/components/styled/Flex';
-import Link from '@/components/styled/Link';
-import Box from '@/components/styled/Box';
-import { pulse } from '@/styles/commonStyle';
 import type { OffsetResponse } from '@/types/common.type';
+import Flex from '@/components/ui/Flex';
+import Button from '@/components/ui/atoms/Button/Button';
+import { Link } from 'react-router-dom';
+import { PetmilyCardSkeleton } from './PetmilyCardSkeleton';
 
-const pageSize = 3;
+const LIMIT = 5;
 
 export default function MyPetContainer() {
   const { ref, inView } = useInView();
 
   const getKey = (pageIndex: number, previousPageData: OffsetResponse<Pet> | null) => {
     if (previousPageData && !previousPageData.results.length) return null;
-    return `/pets?page=${pageIndex + 1}&pageSize=${pageSize}`;
+    return `/pets?page=${pageIndex + 1}&limit=${LIMIT}`;
   };
 
   const { data, setSize, isLoading, isValidating, error } = useAuthSWRInfinite(getKey, fetcher);
@@ -39,8 +37,8 @@ export default function MyPetContainer() {
 
   if (error) {
     return (
-      <Flex justifyContent="center" alignItems="center">
-        <span>Failed to load pets.</span>
+      <Flex $justify="center" $align="center">
+        <span>데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span>
       </Flex>
     );
   }
@@ -48,7 +46,7 @@ export default function MyPetContainer() {
   if (isLoading) {
     return (
       <CardContainer>
-        {Array.from({ length: pageSize }).map((_, index) => (
+        {Array.from({ length: LIMIT }).map((_, index) => (
           <PetmilyCardSkeleton key={index} />
         ))}
       </CardContainer>
@@ -57,12 +55,12 @@ export default function MyPetContainer() {
 
   if (isEmpty) {
     return (
-      <Flex direction="column" alignItems="center">
+      <Flex $dir="col" $align="center">
         <span>등록된 펫밀리가 없습니다.</span>
         <span>프로필을 등록하면 빠른 예약이 가능해요!</span>
-        <Link to="/me/register" type="text">
-          등록하러 가기
-        </Link>
+        <Button asChild>
+          <Link to="/me/register">등록 하기</Link>
+        </Button>
       </Flex>
     );
   }
@@ -74,7 +72,7 @@ export default function MyPetContainer() {
         data?.map((page) => page?.results.map((pet: Pet) => <PetmilyCard key={pet.id} pet={pet} />))}
 
       {!isEnd && (
-        <Flex ref={ref} justifyContent="center" alignItems="center">
+        <Flex ref={ref} $justify="center" $align="center">
           <Spinner color="#279EFF" />
         </Flex>
       )}
@@ -82,29 +80,9 @@ export default function MyPetContainer() {
   );
 }
 
-const PetmilyCardSkeleton = () => (
-  <PetmilyCardSkeletonContainer p="md" br="md">
-    <Flex direction="column" gap="lg">
-      <SkeletonElement style={{ height: '100%', width: '100%', aspectRatio: 1, borderRadius: '8px' }} />
-      <SkeletonElement style={{ height: '1.5rem', width: '50%' }} />
-      <SkeletonElement style={{ height: '1.25rem', width: '80%' }} />
-    </Flex>
-  </PetmilyCardSkeletonContainer>
-);
-
 const CardContainer = styled.ul`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-gap: ${({ theme }) => theme.space.md};
   width: 100%;
-`;
-
-const PetmilyCardSkeletonContainer = styled(Box)`
-  border: 2px solid ${({ theme }) => theme.colors.background.box.default.hover};
-`;
-
-const SkeletonElement = styled.div`
-  background-color: ${({ theme }) => theme.colors.background.box.default.hover};
-  border-radius: ${({ theme }) => theme.radius.md};
-  animation: ${pulse} 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 `;

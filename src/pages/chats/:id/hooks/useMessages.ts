@@ -1,137 +1,177 @@
-import { useCallback, useMemo } from 'react';
-import type { ChatMessage, Message, PendingMessage } from '@/types/chat.type';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { MessageStatus, type AckPayload, type ChatMessage, type Message, type PendingMessage } from '@/types/chat.type';
 import { fetcher } from '@/api';
-import { useAuthSWRInfinite } from '@/hooks/authSWR';
 import type { CursorResponse } from '@/types/common.type';
+import { SocketContext } from '@/contexts/SocketProvider';
+import { useAuthSWRInfinite } from '@/hooks/authSWR';
 
-interface IProps {
+interface UseMessagesParams {
   chatRoomId: number | undefined;
+  otherUserIds?: string[];
 }
 
-const PAGE_SIZE = 50;
+export interface MessagePayload extends Pick<PendingMessage, 'tempId' | 'content' | 'status' | 'sender'> {}
 
-export default function useMessages({ chatRoomId }: IProps) {
+export interface UseMessagesResult {
+  messages: ChatMessage[];
+  latestReceivedMessage: Message | null;
+  clearLatestReceivedMessage: () => void;
+  //
+  sendMessage: (messagePayload: MessagePayload) => Promise<AckPayload | undefined>;
+  deletePendingMessage: (tempId: string) => void;
+  //
+  setSize: (size: number | ((size: number) => number)) => Promise<CursorResponse<ChatMessage>[] | undefined>;
+  isValidating: boolean;
+  isCurrentBatchLoaded: boolean;
+  hasNextPage: boolean;
+}
+
+const LIMIT = 50;
+
+export default function useMessages({ chatRoomId, otherUserIds }: UseMessagesParams): UseMessagesResult {
+  const { socket } = useContext(SocketContext);
+
   const getKey = (pageIndex: number, previousPageData: CursorResponse<ChatMessage> | null) => {
-    if (!chatRoomId) return null;
-    const baseKey = `/chats/${chatRoomId}/messages`;
-    if (pageIndex === 0 && !previousPageData) return `${baseKey}?pageSize=${PAGE_SIZE}`;
-    if (previousPageData?.pagination?.hasNextPage && previousPageData.pagination.nextCursor) {
-      return `${baseKey}?cursor=${previousPageData.pagination.nextCursor}&pageSize=${PAGE_SIZE}`;
+    if (pageIndex === 0) return `/chats/${chatRoomId}/messages?limit=${LIMIT}`;
+
+    if (!previousPageData || !previousPageData.pagination?.hasNextPage) {
+      return null;
     }
-    return null;
+
+    const cursor = previousPageData.pagination.nextCursor;
+    if (!cursor) return null;
+
+    return `/chats/${chatRoomId}/messages?cursorId=${cursor.id}&cursorDate=${cursor.date}&limit=${LIMIT}`;
   };
 
-  const { data, size, setSize, isLoading, isValidating, mutate } = useAuthSWRInfinite<CursorResponse<ChatMessage>>(
-    getKey,
+  const { data, setSize, isValidating, mutate } = useAuthSWRInfinite<CursorResponse<ChatMessage>>(
+    chatRoomId ? getKey : null,
     fetcher,
   );
 
-  const messages = useMemo(() => (data ? data.flatMap((page) => page.results) : []), [data]);
-  const hasNextPage = data?.[data.length - 1]?.pagination?.hasNextPage ?? false;
-  // 무한 스크롤 중복 호출 방지를 위한 플래그
-  const isCurrentBatchLoaded = (!isLoading && data?.length === size) ?? false;
+  const [latestReceivedMessage, setLatestReceivedMessage] = useState<Message | null>(null);
 
-  const _internalUpsert = useCallback(
-    (
-      newMsgOrUpdate: Message | PendingMessage | Partial<PendingMessage>,
-      tempId?: string,
-      newStatus?: 'pending' | 'error',
-    ) => {
+  const [isCurrentBatchLoaded, setIsCurrentBatchLoaded] = useState(true);
+
+  const messages = useMemo(() => data?.flatMap((pages) => pages.results) ?? [], [data]);
+
+  const hasNextPage = !!data?.[data.length - 1]?.pagination?.hasNextPage;
+
+  const clearLatestReceivedMessage = useCallback(() => setLatestReceivedMessage(null), []);
+
+  const sendMessage = useCallback(
+    (payload: MessagePayload): Promise<AckPayload | undefined> => {
+      if (!socket) return Promise.resolve(undefined);
+
+      const pendingMessage: PendingMessage = {
+        tempId: payload.tempId,
+        content: payload.content,
+        status: payload.status,
+        sender: payload.sender,
+      };
+
       mutate(
-        (prev) => {
-          if (!prev || !prev[0]) return prev;
+        (pages) => {
+          if (!pages || pages.length === 0) return pages;
 
-          const firstPage = { ...prev[0] };
-          const messages = [...(firstPage.results || [])];
-
-          // 1. [수정/확정] tempId가 있는 경우
-          if (tempId) {
-            const idx = messages.findIndex((m) => 'tempId' in m && m.tempId === tempId);
-            if (idx !== -1) {
-              if (newStatus) {
-                // 상태만 바꿀 때는 기존 데이터 유지
-                messages[idx] = { ...messages[idx], status: newStatus };
-              } else {
-                // 서버 데이터로 확정(Commit)할 때는 기존 펜딩 데이터(tempId 포함)를 완전히 버림
-                messages[idx] = newMsgOrUpdate as Message;
-              }
-              return [{ ...firstPage, results: messages }, ...prev.slice(1)];
-            }
-          }
-
-          // 2. [신규 추가]
-          const newMsg = newMsgOrUpdate as Message | PendingMessage;
-
-          if (!('id' in newMsg)) {
-            // [변경] 내 펜딩 메시지는 가장 최신이어야 하므로 배열의 '앞'에 삽입
-            messages.unshift(newMsg);
-          } else {
-            // [추가] 이미 존재하는 메시지(id 기준)라면 무시 (중복 방지)
-            const isDuplicate = messages.some((m) => 'id' in m && m.id === newMsg.id);
-            if (isDuplicate) return prev;
-
-            // 상대방 메시지(id 있음)는 펜딩들보다는 뒤에(위쪽에) 위치해야 함
-            const lastRealMsgIdx = messages.findIndex((m) => 'id' in m);
-
-            if (lastRealMsgIdx === -1) {
-              // 리스트에 진짜 메시지가 하나도 없으면 펜딩 뒤(배열 끝)에 추가
-              messages.push(newMsg);
-            } else {
-              // 가장 최신 진짜 메시지 바로 앞(화면상으로는 위쪽)에 삽입
-              messages.splice(lastRealMsgIdx, 0, newMsg);
-            }
-          }
-
-          return [{ ...firstPage, results: messages }, ...prev.slice(1)];
+          const [firstPage, ...restPages] = pages;
+          return [{ ...firstPage, results: [pendingMessage, ...firstPage.results] }, ...restPages];
         },
         { revalidate: false },
       );
-    },
-    [mutate],
-  );
 
-  const addPendingMessage = useCallback(
-    (pendingMessage: PendingMessage) => _internalUpsert(pendingMessage),
-    [_internalUpsert],
-  );
+      return new Promise<AckPayload | undefined>((resolve) => {
+        socket.emit(
+          'chat:send:message',
+          {
+            chatRoomId,
+            otherUserIds,
+            tempId: pendingMessage.tempId,
+            content: pendingMessage.content,
+          },
+          (res: AckPayload) => {
+            const { tempId, message } = res.data;
 
-  const removePendingMessage = useCallback(
-    (tempId: string) => {
-      mutate((prev) => {
-        if (!prev || !prev[0]) return prev;
+            if (res.success && message) {
+              mutate(
+                (pages) => {
+                  if (!pages || pages.length === 0) return pages;
 
-        const firstPage = { ...prev[0] };
+                  const [firstPage, ...restPages] = pages;
+                  const updatedResults = firstPage.results.map((msg) =>
+                    'tempId' in msg && msg.tempId === tempId ? message : msg,
+                  );
 
-        const filteredMessages = firstPage.results.filter((m) => !('tempId' in m && m.tempId === tempId));
+                  return [{ ...firstPage, results: updatedResults }, ...restPages];
+                },
+                { revalidate: false },
+              );
+            } else if (!res.success && !message) {
+              mutate(
+                (pages) => {
+                  if (!pages || pages.length === 0) return pages;
 
-        return [{ ...firstPage, results: filteredMessages }, ...prev.slice(1)];
+                  const [firstPage, ...restPages] = pages;
+                  const updatedResults = firstPage.results.map((msg) =>
+                    'tempId' in msg && msg.tempId === tempId ? { ...msg, status: MessageStatus.FAILED } : msg,
+                  );
+                  return [{ ...firstPage, results: updatedResults }, ...restPages];
+                },
+                { revalidate: false },
+              );
+            }
+
+            resolve(res);
+          },
+        );
       });
     },
-    [mutate],
+    [socket, chatRoomId, otherUserIds],
   );
 
-  const addIncomingMessage = useCallback((serverMessage: Message) => _internalUpsert(serverMessage), [_internalUpsert]);
+  const deletePendingMessage = useCallback((tempId: string) => {
+    mutate((pages) => {
+      if (!pages || pages.length === 0) return pages;
+      const [firstPage, ...restPages] = pages;
 
-  const commitMessage = useCallback(
-    (tempId: string, newMessage: Message) => _internalUpsert(newMessage, tempId),
-    [_internalUpsert],
-  );
+      const filteredFirstPage = firstPage.results.filter((msg) => 'tempId' in msg && msg.tempId === tempId);
+      return [{ ...firstPage, results: { ...filteredFirstPage } }, ...restPages];
+    });
+  }, []);
 
-  const updatePendingMessageStatus = useCallback(
-    (tempId: string, newStatus: 'pending' | 'error') => _internalUpsert({}, tempId, newStatus),
-    [_internalUpsert],
-  );
+  // 채팅방 상대방의 새 메시지 수신 리스너
+  useEffect(() => {
+    if (!socket || !chatRoomId) return;
+
+    const handleNewMessage = (message: Message) => {
+      setLatestReceivedMessage(message);
+
+      mutate((pages) => {
+        if (!pages || pages.length === 0) return pages;
+
+        const [firstPage, ...restPages] = pages;
+        return [{ ...firstPage, results: [message, ...firstPage.results] }, ...restPages];
+      });
+    };
+
+    socket.on('chat:room:message:new', handleNewMessage);
+
+    return () => {
+      socket.off('chat:room:message:new', handleNewMessage);
+    };
+  }, [socket, chatRoomId]);
 
   return {
     messages,
+    latestReceivedMessage,
+    clearLatestReceivedMessage,
+    //
+    sendMessage,
+    deletePendingMessage,
+    //
     setSize,
-    hasNextPage,
     isValidating,
+    hasNextPage,
     isCurrentBatchLoaded,
-    addPendingMessage,
-    removePendingMessage,
-    addIncomingMessage,
-    commitMessage,
-    updatePendingMessageStatus,
   };
 }

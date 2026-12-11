@@ -1,8 +1,10 @@
-import NavigationBarLink from '@/components/headers/components/NavigationBarLink';
-import Flex from '@/components/styled/Flex';
-import Box from '@/components/styled/Box';
+import { NavLink } from 'react-router-dom';
+import Button from '@/components/ui/atoms/Button/Button';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import styled from '@emotion/styled';
 
-export interface INavItem {
+interface INavItem {
   id: number;
   label: string;
   link: string;
@@ -11,18 +13,33 @@ export interface INavItem {
 const navItem: INavItem[] = [
   { id: 1, label: '홈', link: '/' },
   { id: 2, label: '검색하기', link: '/search' },
-  { id: 3, label: '예약현황', link: '/cares' },
-  { id: 4, label: '이용후기', link: '/reviews' },
+  { id: 3, label: '예약현황', link: '/reservations' },
+  { id: 4, label: '리뷰', link: '/reviews' },
 ];
 
 export default function NavigationBar() {
   return (
-    <Box as="nav" w="100%" px="lg" py="md" shadow="onlyBottom">
-      <Flex as="ul" justifyContent="space-between" gap="xl">
+    <Box as="nav" $w="100%" $px="lg" $py="md" $shadow="onlyBottom">
+      <Flex as="ul" $justify="between" $gap="xl">
         {navItem.map((item: INavItem) => (
-          <NavigationBarLink key={item.id} item={item} />
+          <Flex key={item.id} as="li" $justify="center" $align="center" css={{ flex: 1 }}>
+            <Button variant="link" asChild>
+              <StyledLink to={item.link} end={item.link === '/'}>
+                {item.label}
+              </StyledLink>
+            </Button>
+          </Flex>
         ))}
       </Flex>
     </Box>
   );
 }
+
+const StyledLink = styled(NavLink)`
+  color: ${({ theme }) => theme.colors.text.default};
+
+  &.active {
+    color: ${({ theme }) => theme.colors.text.accent};
+    font-weight: ${({ theme }) => theme.fontWeight.bold};
+  }
+`;

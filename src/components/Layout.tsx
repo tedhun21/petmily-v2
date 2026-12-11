@@ -11,16 +11,19 @@ export function Layout() {
   );
 }
 
-const Container = styled.div`
+export const Container = styled.div`
   display: flex;
   justify-content: center;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 `;
 
-const Wrapper = styled.div`
+export const Wrapper = styled.div`
   width: 100%;
   min-width: 360px;
   max-width: 600px;
+  height: 100%;
+  overflow-y: auto;
   background-color: ${({ theme }) => theme.colors.background.layer0};
   padding-bottom: var(--bottom-cta-height, 0px);
 `;

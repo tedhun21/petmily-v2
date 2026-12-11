@@ -1,27 +1,24 @@
-import styled from '@emotion/styled';
-
-import { LuBadgePlus } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { BadgePlus } from 'lucide-react';
 
 import MyPetContainer from './MyPetContainer';
-import Text from '@/components/styled/Text';
-import Flex from '@/components/styled/Flex';
-import Link from '@/components/styled/Link';
+import Text from '@/components/ui/atoms/Text/Text';
+import Flex from '@/components/ui/Flex';
+import Button from '@/components/ui/atoms/Button/Button';
 
 export default function MyPetmily() {
   return (
     <section>
-      <Flex justifyContent="space-between" alignItems="center">
-        <Text size="lg">나의 Petmily</Text>
-        <Link to="/me/pets/register" type="icon">
-          <StyledPlusIcon size="28px" />
-        </Link>
+      <Flex $justify="between" $align="center">
+        <Text $size="lg">나의 Petmily</Text>
+        <Button variant="transparent" size="icon-lg" asChild>
+          <Link to="/me/pets/register">
+            <BadgePlus />
+          </Link>
+        </Button>
       </Flex>
 
       <MyPetContainer />
     </section>
   );
 }
-
-const StyledPlusIcon = styled(LuBadgePlus)`
-  color: ${({ theme }) => theme.colors.text.accent};
-`;

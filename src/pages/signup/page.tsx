@@ -1,28 +1,26 @@
 import { useState } from 'react';
-
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import useSWRMutation from 'swr/mutation';
 import styled from '@emotion/styled';
-import GoogleOAuthButton from '@/components/buttons/OAuthButton';
-import { toast } from 'react-toastify';
+import { toast } from '@/components/toast/toast';
 import { isAxiosError } from 'axios';
-
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 import CustomDaumPostcode, { type PostcodeData } from '@/components/CustomDaumPostcode';
-import Button from '@/components/styled/Button';
-import { Input } from '@/components/styled/Input';
-import Text from '@/components/styled/Text';
-import Box from '@/components/styled/Box';
-import Flex from '@/components/styled/Flex';
+import Button from '@/components/ui/atoms/Button/Button';
+import { Input } from '@/components/ui/atoms/Input/Input';
+import Text from '@/components/ui/atoms/Text/Text';
 import { Divider } from '@/styles/commonStyle';
 import { poster } from '@/api';
 import Spinner from '@/components/Spinner';
 import Header from '@/components/headers/Header';
-
-import Modal from '@/components/Modal';
+import Flex from '@/components/ui/Flex';
+import Box from '@/components/ui/Box';
+import { BackButton, OAuthGoogleLoginButton } from '@/components/ui/atoms/Button/Buttons';
+import { Dialog } from '@/components/ui';
+import { css, keyframes } from '@emotion/react';
 
 const schema = yup.object().shape({
   username: yup
@@ -51,8 +49,7 @@ const schema = yup.object().shape({
   passwordConfirm: yup
     .string()
     .required('비밀번호 확인은 필수입니다.')
-    .oneOf([yup.ref('password')], '비밀번호가 서호 다릅니다.'),
-  photo: yup.string().nullable().optional().default(null),
+    .oneOf([yup.ref('password')], '비밀번호가 서로 다릅니다.'),
   isPetsitter: yup.boolean().default(false),
 });
 type IFormSignupInputs = yup.InferType<typeof schema>;
@@ -60,7 +57,7 @@ type IFormSignupInputs = yup.InferType<typeof schema>;
 export default function SignupPage() {
   const navigate = useNavigate();
 
-  const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
+  const [postcodeOpen, setPostcodeOpen] = useState(false);
 
   const {
     register,
@@ -69,6 +66,7 @@ export default function SignupPage() {
     handleSubmit,
     setError,
     clearErrors,
+    watch,
     formState: { errors },
   } = useForm<IFormSignupInputs>({
     resolver: yupResolver(schema),
@@ -82,10 +80,11 @@ export default function SignupPage() {
       nickname: '',
       password: '',
       passwordConfirm: '',
-      photo: null,
       isPetsitter: false,
     },
   });
+
+  const isPetsitter = watch('isPetsitter');
 
   const { trigger, isMutating } = useSWRMutation('/users', poster, {
     onSuccess: () => {
@@ -107,7 +106,7 @@ export default function SignupPage() {
     setValue('address', address);
     setValue('zipcode', zonecode);
 
-    setIsPostcodeOpen(false);
+    setPostcodeOpen(false);
   };
 
   const onSubmit = async (data: IFormSignupInputs) => {
@@ -145,26 +144,52 @@ export default function SignupPage() {
 
   return (
     <>
-      <Header />
+      <Header>
+        <Header.Left>
+          <BackButton />
+        </Header.Left>
+      </Header>
 
       <main>
-        <Flex direction="column" alignItems="center" gap="xl">
-          <Text size="xl">We&apos;re Petmily!</Text>
+        <Flex $dir="col" $align="center" $gap="xl">
+          <Text $size="xl" $weight="bold">
+            반가워요!
+          </Text>
 
           <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: '360px', width: '100%' }}>
-            <Flex direction="column" gap="2xl">
-              <Flex direction="column" gap="xs">
+            <Flex $dir="col" $gap="2xl">
+              {/* 역할 선택 카드 섹션 */}
+              <Flex $gap="md" $justify="center">
+                <Flex $dir="col" $align="center" $gap="md">
+                  <RoleCard active={!isPetsitter} onClick={() => setValue('isPetsitter', false)}>
+                    <RoleImage src="/imgs/Signupforclient.png" alt="일반 회원" />
+                  </RoleCard>
+                  <Text $weight={!isPetsitter ? 'bold' : 'medium'} $color={!isPetsitter ? 'accent' : 'subtle'}>
+                    일반 회원
+                  </Text>
+                </Flex>
+                <Flex $dir="col" $align="center" $gap="md">
+                  <RoleCard active={isPetsitter} onClick={() => setValue('isPetsitter', true)}>
+                    <RoleImage src="/imgs/Signupforpetsitter.png" alt="펫시터 회원" />
+                  </RoleCard>
+                  <Text $weight={isPetsitter ? 'bold' : 'medium'} $color={isPetsitter ? 'accent' : 'subtle'}>
+                    펫시터 회원
+                  </Text>
+                </Flex>
+              </Flex>
+
+              <Flex $dir="col" $gap="xs">
                 <InputWrapper>
                   <Input
-                    placeholder="이름"
                     type="text"
+                    placeholder="이름"
                     {...register('username', { required: true })}
-                    error={errors.username ? true : undefined}
-                    fullWidth
+                    $error={errors.username ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.username?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.username?.message}
                       </Text>
                     )}
@@ -174,35 +199,61 @@ export default function SignupPage() {
                   <Input
                     placeholder="연락처"
                     {...register('phone', { required: true })}
-                    error={errors.phone ? true : undefined}
-                    fullWidth
+                    $error={errors.phone ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.phone?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.phone?.message}
                       </Text>
                     )}
                   </div>
                 </InputWrapper>
                 <InputWrapper>
-                  <Modal isOpen={isPostcodeOpen} setIsOpen={setIsPostcodeOpen}>
-                    <Modal.Trigger>
+                  <Dialog.Root open={postcodeOpen} onOpenChange={() => setPostcodeOpen(true)}>
+                    <Dialog.Trigger css={{ width: '100%' }} asChild>
                       <Input
+                        type="text"
                         placeholder="주소"
                         {...register('address', { required: true })}
-                        error={errors.address ? true : undefined}
                         autoComplete="off"
-                        fullWidth
+                        $error={errors.address ? true : undefined}
+                        $fullWidth
                       />
-                    </Modal.Trigger>
-                    <Modal.Content>
-                      <CustomDaumPostcode onComplete={handleComplete} />
-                    </Modal.Content>
-                  </Modal>
+                    </Dialog.Trigger>
+                    <Dialog.Portal>
+                      <Dialog.Overlay
+                        css={css`
+                          position: fixed;
+                          inset: 0;
+                          background: rgba(15, 23, 42, 0.48);
+                          opacity: 0;
+                          animation: ${fadeIn} 160ms ease-out forwards;
+
+                          &[data-state='closed'] {
+                            animation: ${fadeOut} 120ms ease-in forwards;
+                          }
+                        `}
+                      />
+                      <Dialog.Content
+                        css={(theme) => css`
+                          position: fixed;
+                          top: 50%;
+                          left: 50%;
+                          transform: translate(-50%, -50%);
+                          width: 360px;
+                          max-width: calc(100vw - 32px);
+                          border-radius: ${theme.radius.lg};
+                        `}
+                      >
+                        <CustomDaumPostcode onComplete={handleComplete} />
+                      </Dialog.Content>
+                    </Dialog.Portal>
+                  </Dialog.Root>
                   <div>
                     {errors.address?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.address?.message}
                       </Text>
                     )}
@@ -210,14 +261,15 @@ export default function SignupPage() {
                 </InputWrapper>
                 <InputWrapper>
                   <Input
+                    type="text"
                     placeholder="상세주소"
                     {...register('detailAddress', { required: true })}
-                    error={errors.detailAddress ? true : undefined}
-                    fullWidth
+                    $error={errors.detailAddress ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.detailAddress?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.detailAddress?.message}
                       </Text>
                     )}
@@ -225,15 +277,15 @@ export default function SignupPage() {
                 </InputWrapper>
                 <InputWrapper>
                   <Input
-                    placeholder="이메일"
                     type="email"
+                    placeholder="이메일"
                     {...register('email', { required: true })}
-                    error={errors.email ? true : undefined}
-                    fullWidth
+                    $error={errors.email ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.email?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.email?.message}
                       </Text>
                     )}
@@ -243,12 +295,12 @@ export default function SignupPage() {
                   <Input
                     placeholder="닉네임"
                     {...register('nickname', { required: true })}
-                    error={errors.nickname ? true : undefined}
-                    fullWidth
+                    $error={errors.nickname ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.nickname?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.nickname?.message}
                       </Text>
                     )}
@@ -259,12 +311,12 @@ export default function SignupPage() {
                     placeholder="비밀번호"
                     type="password"
                     {...register('password', { required: true })}
-                    error={errors.password ? true : undefined}
-                    fullWidth
+                    $error={errors.password ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.password?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.password?.message}
                       </Text>
                     )}
@@ -272,40 +324,34 @@ export default function SignupPage() {
                 </InputWrapper>
                 <InputWrapper>
                   <Input
-                    placeholder="비밀번호 확인"
                     type="password"
+                    placeholder="비밀번호 확인"
                     {...register('passwordConfirm', { required: true })}
-                    error={errors.passwordConfirm ? true : undefined}
-                    fullWidth
+                    $error={errors.passwordConfirm ? true : undefined}
+                    $fullWidth
                   />
                   <div>
                     {errors.passwordConfirm?.message && (
-                      <Text size="xs" color="error">
+                      <Text $size="xs" $color="error">
                         {errors.passwordConfirm?.message}
                       </Text>
                     )}
                   </div>
                 </InputWrapper>
-                <Box>
-                  <label htmlFor="isPetsitter">펫시터로 가입하기</label>
-                  <input type="checkbox" id="isPetsitter" {...register('isPetsitter')} />
-                </Box>
               </Flex>
 
-              <Flex direction="column" gap="md">
-                <Button type="submit" disabled={isMutating} variant="primary" size="md">
+              <Flex $dir="col" $gap="md">
+                <Button type="submit" disabled={isMutating} variant="accent" size="lg">
                   {isMutating ? <Spinner /> : '펫밀리 등록'}
                 </Button>
 
-                <Flex alignItems="center" gap="sm">
+                <Flex $align="center" $gap="sm">
                   <Divider />
                   <span>OR</span>
                   <Divider />
                 </Flex>
 
-                <div>
-                  <GoogleOAuthButton>Sign up with Google</GoogleOAuthButton>
-                </div>
+                <OAuthGoogleLoginButton />
               </Flex>
             </Flex>
           </form>
@@ -318,5 +364,43 @@ export default function SignupPage() {
 const InputWrapper = styled(Box)`
   > div {
     min-height: 18px;
+  }
+`;
+
+const RoleCard = styled(Box)<{ active: boolean }>`
+  flex: 1;
+  border: 2px solid ${({ theme, active }) => (active ? theme.colors.background.accent : theme.colors.line.box)};
+  border-radius: ${({ theme }) => theme.radius.md};
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: ${({ theme, active }) =>
+    active ? `color-mix(in oklab, ${theme.colors.background.accent}, transparent 95%)` : 'transparent'};
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.background.accent};
+    transform: translateY(-2px);
+  }
+`;
+
+const RoleImage = styled.img`
+  width: 100%;
+  height: auto;
+`;
+
+const fadeIn = keyframes`
+  from { 
+    opacity: 0;
+  }
+  to { 
+    opacity: 1;
+  }
+`;
+
+const fadeOut = keyframes`
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 `;

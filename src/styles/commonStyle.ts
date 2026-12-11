@@ -1,32 +1,17 @@
 import styled from '@emotion/styled';
-import { keyframes } from '@emotion/react';
 
-export const Title = styled.h1`
-  color: ${({ theme }) => theme.colors.text.primary};
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
-  ${({ theme }) => theme.typeScale.xl};
-`;
-
-export const SubTitle = styled.h2`
-  color: ${({ theme }) => theme.colors.text.primary};
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
-  ${({ theme }) => theme.typeScale.lg};
-`;
-
-export const RoundedImageWrapper = styled.div`
+export const ImageWrapper = styled.div`
   position: relative;
   overflow: hidden;
-  border-radius: ${({ theme }) => theme.radius.circle};
 `;
 
 export const ImageCentered = styled.img`
   position: absolute;
-  object-fit: cover;
-  top: 50%;
-  left: 50%;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  transform: translate(-50%, -50%);
+  object-fit: cover;
 `;
 
 export const Divider = styled.div<{
@@ -34,7 +19,7 @@ export const Divider = styled.div<{
   $thickness?: string;
   $length?: string;
 }>`
-  background-color: ${({ theme }) => theme.colors.line.divider.primary};
+  background-color: ${({ theme }) => theme.colors.line.divider.default};
 
   ${({ $orientation, $thickness, $length }) =>
     $orientation === 'vertical'
@@ -47,8 +32,3 @@ export const Divider = styled.div<{
         width: ${$length || '100%'};
       `};
 `;
-
-export const pulse = keyframes`
-  50% {
-    opacity:0.5
-  }`;

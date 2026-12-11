@@ -2,12 +2,18 @@ import ChatHeader from './component/ChatHeader';
 import ChatContainer from './component/ChatContainer';
 import MessageInput from './component/MessageInput';
 import styled from '@emotion/styled';
-
 import ChatProvider from './context/ChatProvider';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 export default function ChatPage() {
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+
+  const chatRoomId = id === 'temp' ? undefined : Number(id);
+  const otherUserIds = searchParams.getAll('otherUserIds') ?? [];
+
   return (
-    <ChatProvider>
+    <ChatProvider chatRoomId={chatRoomId} otherUserIds={otherUserIds}>
       <Wrapper>
         <ChatHeader />
         <ChatContainer />

@@ -1,62 +1,52 @@
-import { useSelector } from 'react-redux';
-
-import type { RootState } from '@/store';
-
+import { Link } from 'react-router-dom';
 import styled from '@emotion/styled';
-import Flex from '@/components/styled/Flex';
-import Text from '@/components/styled/Text';
-import { ImageCentered, RoundedImageWrapper } from '@/styles/commonStyle';
+import Text from '@/components/ui/atoms/Text/Text';
+import { ImageCentered, ImageWrapper } from '@/styles/commonStyle';
 import type { ChatMember, ChatRoom } from '@/types/chat.type';
 import { updatedAtAgo } from '@/utils/date';
-
-import Box from '@/components/styled/Box';
-import { Link } from 'react-router-dom';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import { fetcher } from '@/api';
+import { useAuthSWR } from '@/hooks/authSWR';
 
 interface ChatRoomItemProps {
   chatRoom: ChatRoom;
 }
 
 export default function ChatRoomItem({ chatRoom }: ChatRoomItemProps) {
-  const newMessagesByChatRoom = useSelector((state: RootState) => state.newMessage.messagesByRoom[chatRoom.id]);
+  const { data: unreadMessageCount } = useAuthSWR<Record<number, number>>('/chats/unread-count', fetcher);
 
+  const totalUnreadCount = unreadMessageCount?.[chatRoom.id] ?? 0;
   const others = chatRoom.chatMembers.otherMembers;
-
-  // 최신 메시지 추출
-  const newestMessage = newMessagesByChatRoom?.[0];
-
-  // 최신 메세지 내용 (새로운 메세지가 없으면 기존 lastMessage 사용)
-  const lastMessage = newestMessage || chatRoom.lastMessage;
-
-  // 읽지 않은 메세지 개수 (원래 unreadCount 값 + 새로 들어온 메세지 개수)
-  const unreadCount = (chatRoom.chatMembers.meMember?.unreadCount || 0) + (newMessagesByChatRoom?.length || 0);
+  const displayMembers = others.slice(0, 4);
 
   return (
     <Link to={`/chats/${chatRoom.id}`}>
-      <Box p="xl" br="md">
-        <Flex justifyContent="space-between">
-          <Flex alignItems="center" gap="xl">
-            <Photo>
-              {others?.map((other: ChatMember) => (
+      <Box $p="xl" $br="md">
+        <Flex $justify="between">
+          <Flex $align="center" $gap="xl">
+            <Photo $count={displayMembers.length}>
+              {displayMembers.map((other: ChatMember) => (
                 <MemberPhoto key={other.id}>
-                  <ImageCentered src={`${other.user?.photo ?? '/imgs/DefaultUserProfile.jpg'}`} />
+                  <ImageCentered src={`${other.user?.photo ?? '/imgs/user-profile.webp'}`} />
                 </MemberPhoto>
               ))}
             </Photo>
-            <Flex direction="column" gap="sm">
+            <Flex $dir="col" $gap="sm">
               <div>
                 {others?.map((other: ChatMember) => (
                   <span key={other.id}>{other.user?.nickname ?? '알 수 없음'}</span>
                 ))}
               </div>
-              <Text size="xs">{lastMessage?.content}</Text>
+              <Text $size="xs">{chatRoom.lastMessage?.content}</Text>
             </Flex>
           </Flex>
-          <Flex direction="column" justifyContent="space-between" alignItems="center" gap="sm">
-            <Text size="xs">{updatedAtAgo(lastMessage?.createdAt)}</Text>
-            {unreadCount > 0 && (
+          <Flex $dir="col" $justify="between" $align="center" $gap="sm">
+            <Text $size="xs">{updatedAtAgo(chatRoom.lastMessage?.createdAt ?? '')}</Text>
+            {totalUnreadCount > 0 && (
               <NewMessage>
-                <Text size="xs" color="white">
-                  {unreadCount}
+                <Text $size="xs" $color="white">
+                  {totalUnreadCount}
                 </Text>
               </NewMessage>
             )}
@@ -67,14 +57,41 @@ export default function ChatRoomItem({ chatRoom }: ChatRoomItemProps) {
   );
 }
 
-const Photo = styled.div`
+const Photo = styled.div<{ $count: number }>`
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2px;
   width: 60px;
   height: 60px;
+
+  ${({ $count }) =>
+    $count === 1 &&
+    `
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    `}
+
+  ${({ $count }) =>
+    $count === 2 &&
+    `
+      & > :nth-child(1) {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      & > :nth-child(2) {
+        grid-column: 2;
+        grid-row: 2;
+      }
+    `}
 `;
 
-const MemberPhoto = styled(RoundedImageWrapper)``;
+const MemberPhoto = styled(ImageWrapper)`
+  width: 100%;
+  height: 100%;
+  border-radius: ${({ theme }) => theme.radius.md};
+`;
 
 const NewMessage = styled.div`
   display: flex;

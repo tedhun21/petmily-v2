@@ -1,21 +1,37 @@
 import styled from '@emotion/styled';
 
-import TopHeader from './TopHeader';
+import TopHeader from './components/top-header/TopHeader';
 import NavigationBar from './components/NavigationBar';
+import { useEffect, useRef } from 'react';
 
 export default function NavigationHeader() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      document.documentElement.style.setProperty('--navigation-header-height', `${entry.contentRect.height}px`);
+    });
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <Header>
+    <Sticky ref={ref}>
       <TopHeader />
       <NavigationBar />
-    </Header>
+    </Sticky>
   );
 }
 
-const Header = styled.header`
+const Sticky = styled.div`
   position: sticky;
   top: 0;
-  z-index: 20;
   width: 100%;
-  background-color: inherit;
+  background-color: ${({ theme }) => theme.colors.background.layer0};
+  z-index: ${({ theme }) => theme.zIndex.header};
 `;

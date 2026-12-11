@@ -28,16 +28,11 @@ export const useAuthSWRMutation = <T, Arg>(
 };
 
 export const useAuthSWRInfinite = <T>(
-  getKeyFn: (pageIndex: number, previousPageData: T | null) => string | null,
+  getKeyFn: ((pageIndex: number, previousPageData: T | null) => string | null) | null,
   fetcher: (url: string) => Promise<T>,
   config?: SWRInfiniteConfiguration<T, Error>,
 ) => {
   const { accessToken } = useSelector((state: RootState) => state.auth);
 
-  const guardedGetKey = (pageIndex: number, previousPageData: T | null) => {
-    if (!accessToken) return null;
-    return getKeyFn(pageIndex, previousPageData);
-  };
-
-  return useSWRInfinite(guardedGetKey, fetcher, config);
+  return useSWRInfinite(accessToken && getKeyFn ? getKeyFn : () => null, fetcher, config);
 };

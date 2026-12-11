@@ -1,65 +1,37 @@
-import styled from '@emotion/styled';
-import Flex from '@/components/styled/Flex';
-import { pulse } from '@/styles/commonStyle';
+import Flex from '@/components/ui/Flex';
+import Box from '@/components/ui/Box';
+import Skeleton from '@/components/Skeleton';
 
-function SkeletonCard() {
+export default function RealTimeReviewCardSkeleton() {
   return (
-    <Card>
-      <Flex justifyContent="space-between" alignItems="flex-start">
-        <Flex alignItems="center" gap="xs">
-          <SkeletonElement style={{ width: '46px', height: '46px', borderRadius: '50%' }} />
-          <SkeletonElement style={{ width: '80px', height: '21px' }} />
+    <Box $p="lg" $bg="default" $br="lg">
+      <Flex $dir="col" $gap="md">
+        {/* 프로필 및 별점 */}
+        <Flex $dir="row" $justify="between" $align="start">
+          <Flex $align="center" $gap="xs">
+            <Skeleton width={36} height={36} radius="full" />
+            <Skeleton width={65} height={14} />
+          </Flex>
+
+          <Flex $align="center" $gap="xs">
+            <Skeleton width={20} height={20} radius="sm" />
+            <Skeleton width={24} height={14} />
+          </Flex>
         </Flex>
-        <SkeletonElement style={{ width: '50px', height: '28px' }} />
+
+        {/* 리뷰 내용 및 작성일 */}
+        <Flex $dir="col" $gap="2xl">
+          <Flex $dir="col" $gap="xs">
+            <Skeleton height={14} />
+            <Skeleton height={14} />
+            <Skeleton width="75%" height={14} />
+          </Flex>
+
+          <Flex $justify="end">
+            <Skeleton width={65} height={12} />
+          </Flex>
+        </Flex>
       </Flex>
-      <Flex gap="sm">
-        <SkeletonElement style={{ width: '100%', height: '18px' }} />
-        <SkeletonElement style={{ width: '80%', height: '18px' }} />
-        <SkeletonElement style={{ width: '40%', height: '18px', alignSelf: 'flex-end' }} />
-      </Flex>
-    </Card>
+    </Box>
   );
 }
-
-export default function RealTimeReviewsSkeleton() {
-  return (
-    <Container>
-      {Array.from({ length: 5 }).map((_, index) => (
-        <SkeletonCard key={index} />
-      ))}
-    </Container>
-  );
-}
-
-const SkeletonElement = styled.div`
-  background-color: ${({ theme }) => theme.colors.background.box.default.hover};
-  border-radius: ${({ theme }) => theme.radius.md};
-  animation: ${pulse} 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-`;
-
-// TODO
-const Container = styled.div`
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
-  width: 100%;
-  gap: ${({ theme }) => theme.space.lg};
-
-  /* 스크롤바 숨기기 */
-  &::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, and Opera */
-  }
-`;
-
-// TODO
-const Card = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  width: 300px;
-  height: 156px;
-  padding: ${({ theme }) => theme.space.lg};
-  background-color: ${({ theme }) => theme.colors.background.box.default.primary};
-  border-radius: ${({ theme }) => theme.radius.lg};
-  gap: ${({ theme }) => theme.space.md};
-`;

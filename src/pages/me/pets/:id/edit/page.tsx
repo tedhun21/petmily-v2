@@ -1,15 +1,13 @@
-import { useEffect, useRef, useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState, type ChangeEvent, type MouseEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { toast } from 'react-toastify';
-import { TbGenderFemale, TbGenderMale } from 'react-icons/tb';
-import { FaXmark } from 'react-icons/fa6';
+import { toast } from '@/components/toast/toast';
+import { Cat, Dog, Mars, Trash, Venus, X } from 'lucide-react';
 
 import { useAuthSWR, useAuthSWRMutation } from '@/hooks/authSWR';
-import { PiCatBold, PiDogBold } from 'react-icons/pi';
 import {
   Absolute,
   InputError,
@@ -20,22 +18,19 @@ import {
   PetTextarea,
   TypeRadioLabel,
 } from '../../register/page';
-
-import { fetcher, deleter, multipartUpdater } from '@/api';
+import { fetcher, deleter, updater } from '@/api';
 import { PetGender, PetSpecies, type PetSpeciesType } from '@/types/pet.type';
-import { Input } from '@/components/styled/Input';
-import Flex from '@/components/styled/Flex';
+import { Input } from '@/components/ui/atoms/Input/Input';
 import { ImageCentered } from '@/styles/commonStyle';
-import { IconButton } from '@/components/styled/IconButtonAndLink';
-import Box from '@/components/styled/Box';
-import { colors } from '@/styles/colors';
-import Text from '@/components/styled/Text';
-import Button from '@/components/styled/Button';
-import FixedBottom from '@/components/BottomCTA';
+import Text from '@/components/ui/atoms/Text/Text';
+import Button from '@/components/ui/atoms/Button/Button';
 import Header from '@/components/headers/Header';
-import BackButton from '@/components/buttons/BackButton';
-import { FiTrash2 } from 'react-icons/fi';
-import ConfirmModal from '@/components/ConfirmModal';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import BottomCTA from '@/components/ui/layout/BottomCTA/BottomCTA';
+import { BackButton } from '@/components/ui/atoms/Button/Buttons';
+import { Dialog } from '@/components/ui';
+import { css, keyframes } from '@emotion/react';
 
 const schema = yup.object().shape({
   species: yup.string().oneOf(['dog', 'cat'], '강아지인가요 고양이인가요?').required('이 항목은 필수입니다.'),
@@ -66,7 +61,6 @@ export default function EditPetPage() {
   const navigate = useNavigate();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
 
   const {
     register,
@@ -83,10 +77,11 @@ export default function EditPetPage() {
   const neutering = useWatch({ control, name: 'neutering', defaultValue: false });
   const photo = useWatch({ control, name: 'photo', defaultValue: null });
   const deletePhoto = useWatch({ control, name: 'deletePhoto' });
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const { data: pet } = useAuthSWR(`/pets/${id}`, fetcher);
 
-  const { trigger: updateTrigger, isMutating } = useAuthSWRMutation(`/pets/${id}`, multipartUpdater, {
+  const { trigger: updateTrigger, isMutating } = useAuthSWRMutation(`/pets/${id}`, updater, {
     onSuccess: () => {
       navigate('/me');
       toast.success('수정 완료했어요');
@@ -124,7 +119,7 @@ export default function EditPetPage() {
     }
   };
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (file) {
@@ -145,13 +140,17 @@ export default function EditPetPage() {
     }
   };
 
-  const handlePetSpecies = (e: React.MouseEvent<HTMLInputElement>) => {
+  const handlePetSpecies = (e: MouseEvent<HTMLInputElement>) => {
     const value = (e.target as HTMLInputElement).value as PetSpeciesType;
     setValue('species', value);
   };
 
-  const onConfirmDelete = async () => {
-    await deleteTrigger();
+  const handlePetDelete = async () => {
+    try {
+      await deleteTrigger();
+    } finally {
+      setIsDeleteDialogOpen(false);
+    }
   };
 
   const onSubmit = async (data: any) => {
@@ -181,33 +180,86 @@ export default function EditPetPage() {
       setValue('body', pet.body);
       setValue('photo', pet?.photo);
     }
-  }, [pet]);
+  }, [pet, setValue]);
 
   return (
     <>
-      <Header
-        left={<BackButton />}
-        center={<Text size="lg">나의 펫밀리 수정</Text>}
-        right={
-          <IconButton type="button" onClick={() => setDeleteModalOpen(true)}>
-            <FiTrash2 size="20px" />
-          </IconButton>
-        }
-      />
+      <Header>
+        <Header.Left>
+          <BackButton />
+        </Header.Left>
+        <Header.Center>
+          <Text $size="lg">나의 펫밀리 수정</Text>
+        </Header.Center>
+        <Header.Right>
+          <Dialog.Root open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+            <Dialog.Trigger asChild>
+              <Button type="button" variant="transparent" size="icon-lg">
+                <Trash />
+              </Button>
+            </Dialog.Trigger>
 
-      <ConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onConfirm={onConfirmDelete}
-        title="펫 삭제"
-      >
-        정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
-      </ConfirmModal>
+            <Dialog.Portal>
+              <Dialog.Overlay
+                css={css`
+                  position: fixed;
+                  inset: 0;
+                  background: rgba(15, 23, 42, 0.48);
+                  opacity: 0;
+                  animation: ${fadeIn} 160ms ease-out forwards;
+
+                  &[data-state='closed'] {
+                    animation: ${fadeOut} 120ms ease-in forwards;
+                  }
+                `}
+              />
+              <Dialog.Content
+                css={(theme) => css`
+                  position: fixed;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -50%);
+                  background-color: ${theme.colors.background.box.default};
+                  padding: ${theme.space.lg};
+                  border-radius: ${theme.space.md};
+                `}
+              >
+                <Flex $justify="center">
+                  <Dialog.Title>펫 삭제</Dialog.Title>
+                </Flex>
+                <Dialog.Description
+                  css={(theme) => css`
+                    margin-top: ${theme.space.md};
+                  `}
+                >
+                  정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+                </Dialog.Description>
+
+                <Flex
+                  $gap="md"
+                  css={(theme) => css`
+                    margin-top: ${theme.space.lg};
+                  `}
+                >
+                  <Button type="button" variant="error" onClick={handlePetDelete} fullWidth>
+                    삭제
+                  </Button>
+                  <Dialog.Close asChild>
+                    <Button variant="default" fullWidth>
+                      취소
+                    </Button>
+                  </Dialog.Close>
+                </Flex>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </Header.Right>
+      </Header>
 
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* 사진 선택 */}
-        <Box p={40}>
-          <Flex direction="column" alignItems="center" gap="md">
+        <Box $p={40}>
+          <Flex $dir="col" $align="center" $gap="md">
             <div css={{ position: 'relative' }}>
               <PetImageWrapper>
                 <ImageCentered
@@ -215,9 +267,9 @@ export default function EditPetPage() {
                     previewURL
                       ? previewURL
                       : species === PetSpecies.DOG
-                        ? '/imgs/DogProfile.png'
+                        ? '/imgs/dog-profile.webp'
                         : species === PetSpecies.CAT
-                          ? '/imgs/CatProfile.png'
+                          ? '/imgs/cat-profile.webp'
                           : undefined
                   }
                   alt="pet_photo"
@@ -233,9 +285,9 @@ export default function EditPetPage() {
               </PetImageWrapper>
               {previewURL && (
                 <Absolute>
-                  <IconButton type="button" onClick={handleDeletePhoto} variant="fill" bgColor={colors.red400}>
-                    <FaXmark size="16px" color="white" />
-                  </IconButton>
+                  <Button type="button" onClick={handleDeletePhoto} variant="error">
+                    <X />
+                  </Button>
                 </Absolute>
               )}
             </div>
@@ -246,10 +298,10 @@ export default function EditPetPage() {
           </Flex>
         </Box>
 
-        <Box p="lg">
-          <Flex direction="column" gap="xl">
+        <Box $p="lg">
+          <Flex $dir="col" $gap="xl">
             {/* 펫 타입 */}
-            <Box w="100%" br="lg" css={{ overflow: 'hidden' }}>
+            <Box $w="100%" $br="lg" css={{ overflow: 'hidden' }}>
               <Flex>
                 <TypeRadioLabel $isSelected={species === PetSpecies.DOG}>
                   <input
@@ -259,7 +311,7 @@ export default function EditPetPage() {
                     {...register('species')}
                     onClick={handlePetSpecies}
                   />
-                  <PiDogBold size="24px" color="white" />
+                  <Dog />
                 </TypeRadioLabel>
                 <TypeRadioLabel $isSelected={species === PetSpecies.CAT}>
                   <input
@@ -269,7 +321,7 @@ export default function EditPetPage() {
                     {...register('species')}
                     onClick={handlePetSpecies}
                   />
-                  <PiCatBold size="24px" color="white" />
+                  <Cat />
                 </TypeRadioLabel>
               </Flex>
             </Box>
@@ -278,7 +330,7 @@ export default function EditPetPage() {
             <InputWrapper>
               <InputLabel htmlFor="name">이름</InputLabel>
               <InputError>
-                <Input type="text" placeholder="e.g. 도기" {...register('name')} fullWidth />
+                <Input type="text" placeholder="e.g. 도기" {...register('name')} $fullWidth />
                 {errors.name && <Text color="error">{errors.name.message}</Text>}
               </InputError>
             </InputWrapper>
@@ -287,7 +339,7 @@ export default function EditPetPage() {
             <InputWrapper>
               <InputLabel htmlFor="breed">품종</InputLabel>
               <InputError>
-                <Input type="text" placeholder="e.g. 골든 리트리버, 샴" {...register('breed')} fullWidth />
+                <Input type="text" placeholder="e.g. 골든 리트리버, 샴" {...register('breed')} $fullWidth />
                 {errors.breed && <Text color="error">{errors.breed.message}</Text>}
               </InputError>
             </InputWrapper>
@@ -296,14 +348,14 @@ export default function EditPetPage() {
             <InputWrapper>
               <InputLabel htmlFor="gender">성별</InputLabel>
               <InputError>
-                <Flex justifyContent="space-around" alignItems="center">
-                  <Flex alignItems="center" gap="sm">
+                <Flex $justify="around" $align="center">
+                  <Flex $align="center" $gap="sm">
                     <input type="radio" value={PetGender.MALE} {...register('gender')} />
-                    <TbGenderMale size="32px" />
+                    <Mars />
                   </Flex>
-                  <Flex alignItems="center" gap="sm">
+                  <Flex $align="center" $gap="sm">
                     <input type="radio" value={PetGender.FEMALE} {...register('gender')} />
-                    <TbGenderFemale size="32px" />
+                    <Venus />
                   </Flex>
 
                   <NeuteringButton htmlFor="neutering-checkbox" $isSelected={neutering}>
@@ -320,8 +372,8 @@ export default function EditPetPage() {
             <InputWrapper>
               <InputLabel htmlFor="age">나이</InputLabel>
               <InputError>
-                <Flex alignItems="center" gap="md">
-                  <Input id="age" type="number" {...register('age')} fullWidth css={{ textAlign: 'right' }} />
+                <Flex $align="center" $gap="md">
+                  <Input id="age" type="number" {...register('age')} $fullWidth css={{ textAlign: 'right' }} />
                   <span>살</span>
                 </Flex>
                 {errors.age && <Text color="error">{errors.age.message}</Text>}
@@ -332,8 +384,8 @@ export default function EditPetPage() {
             <InputWrapper>
               <InputLabel htmlFor="weight">몸무게</InputLabel>
               <InputError>
-                <Flex alignItems="center" gap="sm">
-                  <Input id="weight" type="number" {...register('weight')} fullWidth css={{ textAlign: 'right' }} />
+                <Flex $align="center" $gap="sm">
+                  <Input id="weight" type="number" {...register('weight')} $fullWidth css={{ textAlign: 'right' }} />
                   <span>kg</span>
                 </Flex>
                 {errors.weight && <Text color="error">{errors.weight.message}</Text>}
@@ -348,12 +400,22 @@ export default function EditPetPage() {
           </Flex>
         </Box>
 
-        <FixedBottom hasSafeAreaPadding={true}>
-          <Button type="submit" loading={isMutating} disabled={isMutating} variant="primary" size="lg" fullWidth>
+        <BottomCTA>
+          <Button type="submit" loading={isMutating} disabled={isMutating} variant="accent" size="lg" fullWidth>
             펫 수정하기
           </Button>
-        </FixedBottom>
+        </BottomCTA>
       </form>
     </>
   );
 }
+
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+
+const fadeOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;

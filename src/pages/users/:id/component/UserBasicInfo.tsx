@@ -1,50 +1,60 @@
 import styled from '@emotion/styled';
-import { ImageCentered, RoundedImageWrapper } from '@/styles/commonStyle';
-import { UserRole, type UserRoleType } from '@/types/user.type';
-import { PetsitterFeedback } from './PetsitterFeedback';
-import Text from '@/components/styled/Text';
-import Box from '@/components/styled/Box';
-import Flex from '@/components/styled/Flex';
+import { ImageCentered, ImageWrapper } from '@/styles/commonStyle';
+import { UserRole, type User } from '@/types/user.type';
+import Box from '@/components/ui/Box';
+import Flex from '@/components/ui/Flex';
+import Text from '@/components/ui/atoms/Text/Text';
+import Spinner from '@/components/Spinner';
+import { Star } from 'lucide-react';
+import { css } from '@emotion/react';
 
 interface IProps {
-  role: UserRoleType;
-  nickname: string | null;
-  photo: string | null;
-  body: string | null;
-  totalStarSum: number | null;
-  reviewCount: number | null;
+  user: User;
 }
 
-export default function UserBasicInfo({ role, nickname, photo, body, totalStarSum, reviewCount }: IProps) {
+export default function UserBasicInfo({ user }: IProps) {
+  // TODO: Skeleton
+  if (!user) {
+    return <Spinner />;
+  }
+
   return (
-    <Box w="100%">
-      <Flex direction="column" gap="sm">
-        <Flex gap="lg">
-          <UserImage>
-            <ImageCentered src={photo ?? '/imgs/DefaultUserProfile.jpg'} alt="user_photo" />
-          </UserImage>
-          <Div>
-            <Text size="base">{role === UserRole.PETSITTER ? `펫시터: ${nickname} 님` : `${nickname} 님`}</Text>
-            <PetsitterFeedback totalStarSum={totalStarSum} reviewCount={reviewCount} />
-          </Div>
+    <Box $w="100%">
+      <Flex $dir="col" $gap="sm">
+        <Flex $gap="lg">
+          <UserImageWrapper>
+            <ImageCentered src={user.photo ?? '/imgs/user-profile.webp'} alt="user_photo" />
+          </UserImageWrapper>
+
+          <Flex $dir="col" $gap="xs">
+            <Text $size="base">{user?.nickname}</Text>
+            <Text $size="xs" $color="subtle">
+              {user.role === UserRole.PETSITTER ? '펫시터' : '일반 회원'}
+            </Text>
+            {user.role === UserRole.PETSITTER ? (
+              <Flex $align="center" $gap="sm">
+                <Star
+                  fill="currentColor"
+                  css={(theme) => css`
+                    color: ${theme.colors.text.accent};
+                  `}
+                />
+                <Text $size="lg">{user?.petsitterProfile?.star ? user?.petsitterProfile?.star.toFixed(1) : '-'}</Text>
+                <Text $size="sm">({`${user?.petsitterProfile?.reviewCount}개`})</Text>
+              </Flex>
+            ) : null}
+          </Flex>
         </Flex>
-        <Body>{body}</Body>
+        <Body>{user.body}</Body>
       </Flex>
     </Box>
   );
 }
 
-const UserImage = styled(RoundedImageWrapper)`
+const UserImageWrapper = styled(ImageWrapper)`
   width: 80px;
   height: 80px;
-`;
-
-// TODO
-const Div = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: ${({ theme }) => theme.space.lg};
+  border-radius: ${({ theme }) => theme.radius.md};
 `;
 
 const Body = styled.p`

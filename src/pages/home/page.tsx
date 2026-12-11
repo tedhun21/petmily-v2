@@ -1,13 +1,13 @@
+import { Link } from 'react-router-dom';
 import styled from '@emotion/styled';
-
 import HomeAd from '@/pages/home/components/HomeAd';
 import RealTimeReviews from './components/RealTimeReviews';
-import UsedPetsitters from './components/UsedPetsitters';
+import PreviousPetsitters from './components/PreviousPetsitters';
 import NavigationHeader from '@/components/headers/NavigationHeader';
 import EventSwiper from './components/EventSwiper';
 import AdSwiper from './components/AdSwiper';
-import Box from '@/components/styled/Box';
-import Link from '@/components/styled/Link';
+import Box from '@/components/ui/Box';
+import Button from '@/components/ui/atoms/Button/Button';
 
 export default function HomePage() {
   return (
@@ -17,20 +17,20 @@ export default function HomePage() {
         <HomeAd />
 
         <NoticeWrapper>
-          <Link to="/faq" type="icon">
-            자주 묻는 질문
-          </Link>
+          <Button asChild>
+            <Link to="/faq">자주 묻는 질문</Link>
+          </Button>
         </NoticeWrapper>
 
-        <Box p="md">
+        <Box $p="md">
           <EventSwiper />
         </Box>
 
-        <Box p="md">
+        <Box $p="md">
           <AdSwiper />
         </Box>
 
-        <UsedPetsitters />
+        <PreviousPetsitters />
 
         <RealTimeReviews />
       </main>

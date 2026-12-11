@@ -1,12 +1,5 @@
-export const formatStatus = (status: string) => {
-  switch (status) {
-    case 'pending':
-      return '대기중';
-    case 'accepted':
-      return '예약확정';
-    case 'canceled':
-      return '취소됨';
-    case 'completed':
-      return '완료됨';
-  }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const getThemeValue = (obj: any, path: string): string | undefined => {
+  const value = path.split('.').reduce((acc, key) => acc?.[key], obj);
+  return typeof value === 'string' ? value : undefined;
 };

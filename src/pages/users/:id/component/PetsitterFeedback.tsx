@@ -1,7 +1,5 @@
-import { MdOutlineRateReview } from 'react-icons/md';
-
-import ReadOnlyRating from '@/components/ReadOnlyRating';
-import Flex from '@/components/styled/Flex';
+import Flex from '@/components/ui/Flex';
+import { SquarePen } from 'lucide-react';
 
 interface IProps {
   totalStarSum: number | null;
@@ -14,14 +12,15 @@ export function PetsitterFeedback({ totalStarSum, reviewCount }: IProps) {
       ? Math.round((totalStarSum / reviewCount) * 10) / 10
       : null;
   return (
-    <Flex alignItems="center" gap="4xl">
-      <Flex direction="column" alignItems="center" gap="sm">
-        <span>{average}</span>
-        <ReadOnlyRating size="20px" value={average || 0} />
+    <Flex $align="center" $gap="4xl">
+      <Flex $dir="col" $align="center" $gap="sm">
+        <span>{average ?? '-'}</span>
+        {/* TODO */}
+        {/* <ReadOnlyRating size="20px" value={average ?? 0} /> */}
       </Flex>
-      <Flex direction="column" alignItems="center" gap="sm">
+      <Flex $dir="col" $align="center" $gap="sm">
         <span>{reviewCount}</span>
-        <MdOutlineRateReview size="16px" />
+        <SquarePen />
       </Flex>
     </Flex>
   );
