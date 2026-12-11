@@ -1,9 +1,16 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import userReducer from './userSlice';
+import authReducer from './slices/authSlice';
+import careFilterReducer from './slices/careFilterSlice';
+import searchReducer from './slices/searchSlice';
 
-const store = configureStore({
-  reducer: { user: userReducer },
+export const store = configureStore({
+  reducer: {
+    auth: authReducer,
+    careFilter: careFilterReducer,
+    search: searchReducer,
+  },
 });
 
 export default store;
+export type RootState = ReturnType<typeof store.getState>;

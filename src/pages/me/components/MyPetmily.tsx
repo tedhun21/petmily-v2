@@ -1,45 +1,24 @@
-import styled from 'styled-components';
 import { Link } from 'react-router-dom';
+import { BadgePlus } from 'lucide-react';
 
-import { LuBadgePlus } from 'react-icons/lu';
-
-import { Row, Texts18h27 } from 'commonStyle';
 import MyPetContainer from './MyPetContainer';
+import Text from '@/components/ui/atoms/Text/Text';
+import Flex from '@/components/ui/Flex';
+import Button from '@/components/ui/atoms/Button/Button';
 
 export default function MyPetmily() {
   return (
-    <PetmilyContainer>
-      <TitleContainer>
-        <Texts18h27>나의 Petmily</Texts18h27>
-        <Link to="/me/register">
-          <StyledPlusIcon size="32px" />
-        </Link>
-      </TitleContainer>
+    <section>
+      <Flex $justify="between" $align="center">
+        <Text $size="lg">나의 Petmily</Text>
+        <Button variant="transparent" size="icon-lg" asChild>
+          <Link to="/me/pets/register">
+            <BadgePlus />
+          </Link>
+        </Button>
+      </Flex>
 
       <MyPetContainer />
-    </PetmilyContainer>
+    </section>
   );
 }
-
-const PetmilyContainer = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const TitleContainer = styled(Row)`
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const StyledPlusIcon = styled(LuBadgePlus)`
-  color: ${(props) => props.theme.colors.mainBlue};
-
-  &:hover {
-    color: ${(props) => props.theme.colors.subBlue};
-  }
-
-  &:active {
-    color: ${(props) => props.theme.colors.darkBlue};
-  }
-`;
