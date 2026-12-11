@@ -131,9 +131,4 @@ function mergeProps(slotProps: AnyProps, childProps: AnyProps) {
   return { ...slotProps, ...overrideProps };
 }
 
-// react 19 버전만 호환
-function getElementRef<T>(element: ReactElement): Ref<T> | undefined {
-  return (element.props as { ref?: Ref<T> }).ref;
-}
-
 export { Slot, createSlot };

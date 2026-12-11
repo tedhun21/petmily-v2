@@ -24,9 +24,6 @@ export default function TopHeader() {
 
   const { data: me } = useAuthSWR('/users/me', fetcher);
 
-  // TODO: socket하고 연결
-  const { data: hasUnreadNotification } = useAuthSWR('/notifications/unread', fetcher);
-
   const { data: unreadMessageCount } = useAuthSWR<Record<number, number>>('/chats/unread-count', fetcher);
   const totalUnreadMessageCount = Object.values(unreadMessageCount ?? {}).reduce((total, count) => total + count, 0);
 
@@ -72,11 +69,6 @@ export default function TopHeader() {
                 <div style={{ position: 'relative' }}>
                   <NotificationDropdown />
 
-                  {/* {hasUnreadNotification > 0 && (
-                    <UnreadCountContainer>
-                      <RedBg />
-                    </UnreadCountContainer>
-                  )} */}
                 </div>
 
                 <div style={{ position: 'relative' }}>

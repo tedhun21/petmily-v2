@@ -83,8 +83,6 @@ export default function BookPage() {
   const endTime = useWatch({ control: methods.control, name: 'endTime' });
   const address = useWatch({ control: methods.control, name: 'address' });
   const detailAddress = useWatch({ control: methods.control, name: 'detailAddress' });
-  const body = useWatch({ control: methods.control, name: 'body' });
-
   const petSummary = petIds?.length > 0 ? `${petIds.length}마리 선택` : '';
   const datetimeSummary = (() => {
     if (!term?.from || !term?.to || !startTime || !endTime) return '';
@@ -95,17 +93,11 @@ export default function BookPage() {
     return `${dateStr} · ${startTime}~${endTime}`;
   })();
 
-  const addressSummary = address ? address.split(' ').slice(0, 3).join(' ') : '';
-
-  const bodySummary = body ? (body.length > 12 ? `${body.slice(0, 12)}...` : body) : '';
-
   const isRequiredComplete = Boolean(
     petIds?.length && term?.from && term?.to && startTime && endTime && address && detailAddress,
   );
 
   const { data: petsitter } = useSWR(id ? `/users/${id}` : null, fetcher);
-
-  const { data: me } = useAuthSWR('/users/me', fetcher);
 
   const { trigger } = useAuthSWRMutation('/reservations', poster, {
     onSuccess: (data) => {

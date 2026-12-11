@@ -52,7 +52,7 @@
         "ignore": ["css"]
       }
     ],
-    "@typescript-eslint/no-empty-object-type": ["error", { "allowinterfaces": "with-single-extends" }]
+    "@typescript-eslint/no-empty-object-type": ["error", { "allowInterfaces": "with-single-extends" }]
   },
   "ignorePatterns": ["dist/", "node_modules/"]
 }

@@ -7,7 +7,7 @@ import { toast } from '@/components/toast/toast';
 import { setAccessToken } from '@/store/slices/authSlice';
 import { useAuthSWR, useAuthSWRMutation } from '@/hooks/authSWR';
 import { fetcher, patcher } from '@/api';
-import { UserRole, type UserRoleType } from '@/types/user.type';
+import { UserRole } from '@/types/user.type';
 import Spinner from '@/components/Spinner';
 import Flex from '@/components/ui/Flex';
 
@@ -21,7 +21,7 @@ export default function RedirectPage() {
 
   const { trigger: updateUserRole } = useAuthSWRMutation(me ? `/users/${me.id}` : null, patcher);
 
-  const handleRoleChange = async (role: UserRoleType) => {
+  const handleRoleChange = async (role: UserRole) => {
     try {
       const formData = new FormData();
       formData.append('data', JSON.stringify({ role }));

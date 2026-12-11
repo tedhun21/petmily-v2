@@ -43,7 +43,7 @@ export default function UsedPetsitters() {
           >
             {data.map((page: OffsetResponse<Petsitter>) =>
               page?.results?.map((petsitter: Petsitter) => (
-                <SwiperSlide key={petsitter.id} style={{ width: '220px' }}>
+                <SwiperSlide key={petsitter.user.id} style={{ width: '220px' }}>
                   <UsedPetsitterCard petsitter={petsitter} />
                 </SwiperSlide>
               )),

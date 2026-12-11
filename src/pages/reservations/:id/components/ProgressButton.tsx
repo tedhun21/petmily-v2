@@ -1,6 +1,4 @@
-import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SocketContext } from '@/contexts/SocketProvider';
 import Spinner from '@/components/Spinner';
 import { ReservationStatus, type Reservation } from '@/types/reservation.type';
 import { UserRole, type User } from '@/types/user.type';
@@ -17,9 +15,6 @@ interface ProgressButtonProps {
 
 export default function ProgressButton({ me, reservation }: ProgressButtonProps) {
   const navigate = useNavigate();
-  const { socket } = useContext(SocketContext);
-
-  const isToday = dayjs(reservation?.startDate).isSame(dayjs(), 'day');
   const isCareEnded = !dayjs().isBefore(dayjs(`${reservation.endDate}T${reservation.endTime}`));
 
   const { isMutating, trigger: updateTrigger } = useAuthSWRMutation(

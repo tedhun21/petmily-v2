@@ -152,7 +152,7 @@ export default function SocketProvider({ children }: { children: ReactNode }) {
 
     newSocket.on('chat:user:message:new', handleUnreadMessage);
 
-    newSocket.on('noti:user:newNoti', (newNotification) => {
+    newSocket.on('noti:user:newNoti', () => {
       // TODO: 알림 캐시 갱신
     });
 

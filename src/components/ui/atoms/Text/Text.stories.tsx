@@ -14,7 +14,7 @@ const meta: Meta<typeof Text> = {
     },
     $weight: {
       control: 'select',
-      options: ['light', 'medium', 'bold'],
+      options: ['regular', 'medium', 'bold'],
     },
     $color: {
       control: 'text',
@@ -65,7 +65,7 @@ export const AllSizes: Story = {
   ),
 };
 
-const weights: (keyof typeof lightTheme.fontWeight)[] = ['light', 'medium', 'bold'];
+const weights: (keyof typeof lightTheme.fontWeight)[] = ['regular', 'medium', 'bold'];
 
 export const AllWeights: Story = {
   render: (args) => (

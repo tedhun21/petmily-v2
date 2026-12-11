@@ -19,7 +19,7 @@ export default function MySchedule() {
     return `/reservations?page=${pageIndex + 1}&limit=${LIMIT}`;
   };
 
-  const { data, size, setSize, isLoading, isValidating, error } = useAuthSWRInfinite(getKey, fetcher);
+  const { data, setSize, isValidating, error } = useAuthSWRInfinite(getKey, fetcher);
 
   const isEmpty = data?.[0]?.length === 0;
 

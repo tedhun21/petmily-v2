@@ -51,7 +51,7 @@ export default function useMessages({ chatRoomId, otherUserIds }: UseMessagesPar
 
   const [latestReceivedMessage, setLatestReceivedMessage] = useState<Message | null>(null);
 
-  const [isCurrentBatchLoaded, setIsCurrentBatchLoaded] = useState(true);
+  const isCurrentBatchLoaded = true;
 
   const messages = useMemo(() => data?.flatMap((pages) => pages.results) ?? [], [data]);
 
