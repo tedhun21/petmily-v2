@@ -57,7 +57,7 @@ export default function SearchBox() {
   const [shouldSlide, setShouldSlide] = useState(false);
   const activeIndex = activeField?.index ?? lastIndexRef.current;
   const popoverStlyle = useMemo(() => POPOVER_STYLES[activeIndex], [activeIndex]);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const methods = useForm<FormValues>({
     resolver: yupResolver(schema),
@@ -145,7 +145,7 @@ export default function SearchBox() {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (contentRef.current && !contentRef.current.contains(event.target as Node)) {
         setActiveField(null);
       }
     }
@@ -159,125 +159,123 @@ export default function SearchBox() {
   return (
     <FormProvider {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)}>
-        <div ref={containerRef} css={{ position: 'relative' }}>
-          <Box
-            $bg="default"
-            $br="lg"
-            css={(theme) => css`
+        <Box
+          $bg="default"
+          $br="lg"
+          css={(theme) => css`
+            position: relative;
+            border: 1px solid ${theme.colors.border.input.default};
+          `}
+        >
+          <Flex
+            css={css`
               position: relative;
-              border: 1px solid ${theme.colors.line.input.default};
+              z-index: 1;
+              width: 100%;
+              & > fieldset {
+                flex: 1;
+              }
             `}
           >
-            <Flex
-              css={css`
-                position: relative;
-                z-index: 1;
-                width: 100%;
-                & > fieldset {
-                  flex: 1;
-                }
-              `}
+            <FieldSet
+              $isSelected={activeField?.type === 'location'}
+              onClick={() => handleSetActiveField({ index: 0, type: 'location' })}
             >
-              <FieldSet
-                $isSelected={activeField?.type === 'location'}
-                onClick={() => handleSetActiveField({ index: 0, type: 'location' })}
-              >
-                <div>
-                  <label htmlFor="location">
-                    <Text $size="sm">장소</Text>
-                  </label>
-                  <BoxInput {...methods.register('location')} placeholder="장소 추가" autoComplete="off" />
-                </div>
-                {location && activeField?.type === PopoverType.LOCATION && (
-                  <Button
-                    variant="error"
-                    size="icon-sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleFieldClear('location');
-                    }}
-                  >
-                    <X />
-                  </Button>
-                )}
-              </FieldSet>
-
-              <FieldSet
-                $isSelected={activeField?.type === 'date'}
-                onClick={() => handleSetActiveField({ index: 1, type: 'date' })}
-              >
-                <div>
-                  <label htmlFor="date">
-                    <Text $size="sm">날짜</Text>
-                  </label>
-                  <BoxInput
-                    id="date"
-                    name="date"
-                    value={displayDate}
-                    placeholder="날짜 추가"
-                    autoComplete="off"
-                    readOnly
-                  />
-                </div>
-                {(term?.from || term?.to) && activeField?.type === PopoverType.DATE && (
-                  <Button
-                    variant="error"
-                    size="icon-sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleFieldClear('date');
-                    }}
-                  >
-                    <X />
-                  </Button>
-                )}
-              </FieldSet>
-
-              <FieldSet
-                $isSelected={activeField?.type === 'time'}
-                onClick={() => handleSetActiveField({ index: 2, type: 'time' })}
-              >
-                <Flex
-                  $justify="between"
-                  css={css`
-                    width: 100%;
-                  `}
+              <div>
+                <label htmlFor="location">
+                  <Text $size="sm">장소</Text>
+                </label>
+                <BoxInput {...methods.register('location')} placeholder="장소 추가" autoComplete="off" />
+              </div>
+              {location && activeField?.type === PopoverType.LOCATION && (
+                <Button
+                  variant="error"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleFieldClear('location');
+                  }}
                 >
-                  <Flex $align="center">
-                    <div>
-                      <label htmlFor="time">
-                        <Text $size="sm">시간</Text>
-                      </label>
-                      <BoxInput id="time" name="time" value={displayTime} placeholder="시간 추가" readOnly />
-                    </div>
-                    {(startTime || endTime) && activeField?.type === PopoverType.TIME && (
-                      <Button
-                        variant="error"
-                        size="icon-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleFieldClear('time');
-                        }}
-                      >
-                        <X />
-                      </Button>
-                    )}
-                  </Flex>
-                  <Button type="submit" variant="accent" size="icon-lg" onClick={(e) => e.stopPropagation()}>
-                    <Search />
-                  </Button>
+                  <X />
+                </Button>
+              )}
+            </FieldSet>
+
+            <FieldSet
+              $isSelected={activeField?.type === 'date'}
+              onClick={() => handleSetActiveField({ index: 1, type: 'date' })}
+            >
+              <div>
+                <label htmlFor="date">
+                  <Text $size="sm">날짜</Text>
+                </label>
+                <BoxInput
+                  id="date"
+                  name="date"
+                  value={displayDate}
+                  placeholder="날짜 추가"
+                  autoComplete="off"
+                  readOnly
+                />
+              </div>
+              {(term?.from || term?.to) && activeField?.type === PopoverType.DATE && (
+                <Button
+                  variant="error"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleFieldClear('date');
+                  }}
+                >
+                  <X />
+                </Button>
+              )}
+            </FieldSet>
+
+            <FieldSet
+              $isSelected={activeField?.type === 'time'}
+              onClick={() => handleSetActiveField({ index: 2, type: 'time' })}
+            >
+              <Flex
+                $justify="between"
+                css={css`
+                  width: 100%;
+                `}
+              >
+                <Flex $align="center">
+                  <div>
+                    <label htmlFor="time">
+                      <Text $size="sm">시간</Text>
+                    </label>
+                    <BoxInput id="time" name="time" value={displayTime} placeholder="시간 추가" readOnly />
+                  </div>
+                  {(startTime || endTime) && activeField?.type === PopoverType.TIME && (
+                    <Button
+                      variant="error"
+                      size="icon-sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleFieldClear('time');
+                      }}
+                    >
+                      <X />
+                    </Button>
+                  )}
                 </Flex>
-              </FieldSet>
-            </Flex>
-            <FloatingHighlight
-              $activeIndex={activeField?.index ?? lastIndexRef.current}
-              $isVisible={!!activeField}
-              $shouldSlide={shouldSlide}
-            />
-          </Box>
+                <Button type="submit" variant="accent" size="icon-lg" onClick={(e) => e.stopPropagation()}>
+                  <Search color="white" />
+                </Button>
+              </Flex>
+            </FieldSet>
+          </Flex>
+          <FloatingHighlight
+            $activeIndex={activeField?.index ?? lastIndexRef.current}
+            $isVisible={!!activeField}
+            $shouldSlide={shouldSlide}
+          />
 
           {activeField && (
-            <SearchViewport $left={popoverStlyle.left} $width={popoverStlyle.width}>
+            <SearchViewport ref={contentRef} $left={popoverStlyle.left} $width={popoverStlyle.width}>
               <SearchTrack $activeIndex={activeIndex}>
                 <SlideContent>
                   <LocationContent moveToNextEmptyField={moveToNextEmptyField} />
@@ -291,7 +289,7 @@ export default function SearchBox() {
               </SearchTrack>
             </SearchViewport>
           )}
-        </div>
+        </Box>
       </form>
     </FormProvider>
   );
@@ -300,8 +298,8 @@ export default function SearchBox() {
 const FieldSet = styled.fieldset<{ $isSelected: boolean }>`
   display: flex;
   align-items: center;
-  padding: ${({ theme }) => theme.space.sm};
-  border-radius: ${({ theme }) => theme.space.lg};
+  padding: ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.spacing.lg};
 
   &:hover:not(:has(button:hover)) {
     background-color: ${({ theme, $isSelected }) =>
@@ -328,7 +326,7 @@ const FloatingHighlight = styled.div<{ $activeIndex: number; $isVisible: boolean
     ${({ theme }) => (theme.mode === 'light' ? 'black 10%' : 'white 50%')}
   );
   border-radius: 12px;
-  box-shadow: ${({ theme, $isVisible }) => ($isVisible ? theme.shadow.dp02 : 'none')};
+  box-shadow: ${({ theme, $isVisible }) => ($isVisible ? theme.shadow.md : 'none')};
 
   opacity: ${({ $isVisible }) => ($isVisible ? 1 : 0)};
   visibility: ${({ $isVisible }) => ($isVisible ? 'visible' : 'hidden')};
@@ -349,8 +347,8 @@ const SearchViewport = styled.div<{ $left: string; $width: string }>`
   width: ${({ $width }) => $width};
   z-index: 10;
   overflow: hidden;
-  border-radius: ${({ theme }) => theme.space.md};
-  box-shadow: ${({ theme }) => theme.shadow.dp01};
+  border-radius: ${({ theme }) => theme.spacing.md};
+  box-shadow: ${({ theme }) => theme.shadow.sm};
   transition:
     left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -367,19 +365,20 @@ const SearchTrack = styled.div<{ $activeIndex: number }>`
 const SlideContent = styled.div`
   flex: 0 0 33.3333%;
 
+  border: 1px solid ${({ theme }) => theme.colors.border.default};
   background-color: ${({ theme }) => theme.colors.background.box.default};
-  border-radius: ${({ theme }) => theme.space.md};
-  padding: ${({ theme }) => theme.space.md};
+  border-radius: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.md};
 `;
 
 const BoxInput = styled.input`
   border: none;
   background: transparent;
-  ${({ theme }) => theme.typeScale.sm};
+  ${({ theme }) => theme.typography.scale.sm};
   outline: none;
   width: 100%;
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.text.default};
+    color: ${({ theme }) => theme.colors.text.primary};
   }
 `;

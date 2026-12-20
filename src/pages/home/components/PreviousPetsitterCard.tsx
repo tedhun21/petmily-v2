@@ -63,5 +63,5 @@ const PetsitterImage = styled(ImageWrapper)`
   width: 60px;
   height: 60px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
 `;

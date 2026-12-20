@@ -123,7 +123,9 @@ export default function TimePicker({
             width: max-content;
             height: 300px;
             overflow: hidden;
-            box-shadow: ${theme.shadow.dp01};
+            box-shadow: ${theme.shadow.md};
+            border: 1px solid ${theme.colors.border.default};
+            border-radius: ${theme.radius.md};
           `}
         >
           {is12Hour && (
@@ -161,8 +163,9 @@ export default function TimePicker({
 const StyledRadioGroup = styled(RadioGroup.Root)`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.space.sm};
-  padding: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
+
   overflow-y: auto;
   > * {
     flex-shrink: 0;
@@ -170,11 +173,11 @@ const StyledRadioGroup = styled(RadioGroup.Root)`
 `;
 
 const StyledRadioGroupItem = styled(RadioGroup.Item)`
-  padding: ${({ theme }) => theme.space.md};
+  padding: ${({ theme }) => theme.spacing.md};
   border-radius: ${({ theme }) => theme.radius.md};
 
   &[data-state='checked'] {
-    color: ${({ theme }) => theme.colors.text.white};
+    color: ${({ theme }) => theme.colors.text.inverse};
     background-color: ${({ theme }) => theme.colors.background.accent};
   }
 

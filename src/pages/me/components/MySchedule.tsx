@@ -68,5 +68,5 @@ export default function MySchedule() {
 const ScheduleList = styled.ul`
   display: flex;
   flex-wrap: wrap;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;

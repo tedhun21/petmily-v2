@@ -172,7 +172,7 @@ const List = styled.ul`
   overflow-y: auto;
   height: 100%;
   padding: 8px 16px;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
 const SenderPhoto = styled(ImageWrapper)`

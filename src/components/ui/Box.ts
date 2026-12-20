@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import type { Theme } from '@/styles/theme';
 
-type SpacingValue = keyof Theme['space'] | number;
+type SpacingValue = keyof Theme['spacing'] | number;
 type RadiusValue = keyof Theme['radius'] | number;
 
 export type BoxProps = {
@@ -26,7 +26,7 @@ export type BoxProps = {
   $shadow?: keyof Theme['shadow'];
 };
 
-const getVal = (theme: Theme, key: 'space' | 'radius', value?: SpacingValue | RadiusValue) => {
+const getVal = (theme: Theme, key: 'spacing' | 'radius', value?: SpacingValue | RadiusValue) => {
   if (value === undefined) return undefined;
   if (typeof value === 'number') return `${value}px`;
   return theme[key][value as never];
@@ -41,18 +41,18 @@ const Box = styled.div<BoxProps>`
   box-shadow: ${({ theme, $shadow }) => $shadow && theme.shadow[$shadow]};
 
   /* Padding */
-  padding: ${({ theme, $p }) => getVal(theme, 'space', $p)};
-  padding-left: ${({ theme, $pl, $px }) => getVal(theme, 'space', $pl ?? $px)};
-  padding-right: ${({ theme, $pr, $px }) => getVal(theme, 'space', $pr ?? $px)};
-  padding-top: ${({ theme, $pt, $py }) => getVal(theme, 'space', $pt ?? $py)};
-  padding-bottom: ${({ theme, $pb, $py }) => getVal(theme, 'space', $pb ?? $py)};
+  padding: ${({ theme, $p }) => getVal(theme, 'spacing', $p)};
+  padding-left: ${({ theme, $pl, $px }) => getVal(theme, 'spacing', $pl ?? $px)};
+  padding-right: ${({ theme, $pr, $px }) => getVal(theme, 'spacing', $pr ?? $px)};
+  padding-top: ${({ theme, $pt, $py }) => getVal(theme, 'spacing', $pt ?? $py)};
+  padding-bottom: ${({ theme, $pb, $py }) => getVal(theme, 'spacing', $pb ?? $py)};
 
   /* Margin */
-  margin: ${({ theme, $m }) => getVal(theme, 'space', $m)};
-  margin-left: ${({ theme, $ml, $mx }) => getVal(theme, 'space', $ml ?? $mx)};
-  margin-right: ${({ theme, $mr, $mx }) => getVal(theme, 'space', $mr ?? $mx)};
-  margin-top: ${({ theme, $mt, $my }) => getVal(theme, 'space', $mt ?? $my)};
-  margin-bottom: ${({ theme, $mb, $my }) => getVal(theme, 'space', $mb ?? $my)};
+  margin: ${({ theme, $m }) => getVal(theme, 'spacing', $m)};
+  margin-left: ${({ theme, $ml, $mx }) => getVal(theme, 'spacing', $ml ?? $mx)};
+  margin-right: ${({ theme, $mr, $mx }) => getVal(theme, 'spacing', $mr ?? $mx)};
+  margin-top: ${({ theme, $mt, $my }) => getVal(theme, 'spacing', $mt ?? $my)};
+  margin-bottom: ${({ theme, $mb, $my }) => getVal(theme, 'spacing', $mb ?? $my)};
 `;
 
 export default Box;

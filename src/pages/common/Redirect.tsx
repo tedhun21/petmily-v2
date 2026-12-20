@@ -81,7 +81,7 @@ const ImageButton = styled.button`
       color: ${({ theme }) => theme.colors.text.accent};
       font-family: inherit;
       transition: all 0.2s linear;
-      ${({ theme }) => theme.typeScale.xl};
+      ${({ theme }) => theme.typography.scale.xl};
     }
   }
 `;
@@ -92,12 +92,12 @@ const Title = styled.div`
   left: 50%;
   width: 100%;
   transform: translate(-50%, -50%);
-  color: ${({ theme }) => theme.colors.text.default};
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
   text-align: center;
   pointer-events: none;
 
-  ${({ theme }) => theme.typeScale.lg};
+  ${({ theme }) => theme.typography.scale.lg};
 `;
 
 const Image = styled.img`

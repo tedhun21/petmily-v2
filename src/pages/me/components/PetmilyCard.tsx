@@ -56,7 +56,7 @@ export default function PetmilyCard({ pet }: IProps) {
 }
 
 const CardBox = styled(Box)`
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
   transition: all 0.2s ease-in-out;
   &:hover {
     transform: scale(1.02);

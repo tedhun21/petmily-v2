@@ -17,7 +17,11 @@ export const AuthContext = createContext<ContextProps>({
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const dispatch = useDispatch();
 
-  const { data, error, mutate } = useSWR(`/auth/refresh`, fetcher);
+  const { data, error, mutate } = useSWR(`/auth/refresh`, fetcher, {
+    shouldRetryOnError: false,
+    revalidateOnError: false,
+    revalidateOnFocus: false,
+  });
 
   const refreshToken = async (): Promise<string | null> => {
     try {

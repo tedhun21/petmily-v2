@@ -4,7 +4,7 @@ import Flex from '@/components/ui/Flex';
 
 export default function CareCardSkeleton() {
   return (
-    <Box $p="md" $br="lg" $shadow="dp01">
+    <Box $p="md" $br="lg" $shadow="sm">
       <Flex $dir="col" $gap="sm">
         {/* 프로필 및 예약 상태 */}
         <Flex $justify="between">

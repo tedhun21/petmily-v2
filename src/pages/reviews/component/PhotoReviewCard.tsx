@@ -117,22 +117,22 @@ const ReviewText = styled.p<{ limitLines: number; isExpanded: boolean }>`
 
   white-space: pre-wrap;
   word-wrap: break-word;
-  ${({ theme }) => theme.typeScale.base};
+  ${({ theme }) => theme.typography.scale.base};
 `;
 
 const PetsitterContainer = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: ${({ theme }) => theme.space.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  padding: ${({ theme }) => theme.spacing.md};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radius.md};
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
 const PetsitterImage = styled(ImageWrapper)`
   width: 40px;
   height: 40px;
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radius.md};
 `;

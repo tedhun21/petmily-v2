@@ -94,11 +94,11 @@ const TextArea = styled.textarea`
   resize: none;
   color: inherit;
   outline: none;
-  background-color: ${({ theme }) => theme.colors.background.layer0};
-  border: 2px solid ${({ theme }) => theme.colors.line.input};
+  background-color: ${({ theme }) => theme.colors.background.surface};
+  border: 2px solid ${({ theme }) => theme.colors.border.input.default};
   border-radius: ${({ theme }) => theme.radius.lg};
-  padding: ${({ theme }) => `${theme.space.sm} ${theme.space.lg}`};
-  ${({ theme }) => theme.typeScale.lg};
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.lg}`};
+  ${({ theme }) => theme.typography.scale.lg};
 
   /* 높이 조절을 위한 필수 스타일 */
   box-sizing: border-box;

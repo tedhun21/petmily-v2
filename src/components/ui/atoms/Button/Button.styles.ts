@@ -3,60 +3,30 @@ import type { Theme } from '@/styles/theme';
 import type { ButtonSize, ButtonVariant } from './Button';
 
 /**
- * 인터랙션 수치 상수화
- */
-const INTERACTION_RATIO = {
-  light: {
-    surface: { hover: 'black 5%', active: 'black 3%' },
-    text: { hover: 'black 5%', active: 'white 50%' },
-  },
-  dark: {
-    surface: { hover: 'white 15%', active: 'white 8%' },
-    text: { hover: 'white 30%', active: 'black 10%' },
-  },
-} as const;
-
-const getInteractionStyles = (
-  theme: Theme,
-  { bg, color, border }: { bg?: string; color?: string; border?: string },
-) => {
-  const mode = theme.mode;
-  const ratio = INTERACTION_RATIO[mode];
-
-  const mix = (base: string, mixRatio: string) => `color-mix(in oklab, ${base}, ${mixRatio})`;
-
-  return css`
-    &:hover:not(:disabled) {
-      ${bg && `background-color: ${mix(bg, ratio.surface.hover)};`}
-      ${color && `color: ${mix(color, ratio.text.hover)};`}
-      ${border && `border-color: ${mix(border, ratio.surface.hover)};`}
-    }
-
-    &:active:not(:disabled) {
-      ${bg && `background-color: ${mix(bg, ratio.surface.active)};`}
-      ${color && `color: ${mix(color, ratio.text.active)};`}
-      ${border && `border-color: ${mix(border, ratio.surface.active)};`}
-      transform: translateY(1px);
-    }
-  `;
-};
-
-/**
  * 버튼의 크기 및 패딩 스타일
  */
 export const getSizeStyles = (theme: Theme, size: ButtonSize) => {
   const isIcon = size.startsWith('icon');
 
-  const SIZE_CONFIGS: Record<ButtonSize, { h: string; px?: string; iconSize?: string; font: string; gap?: string }> = {
-    xs: { h: '24px', px: '8px', iconSize: '14px', font: theme.typeScale.xs, gap: theme.space.xs },
-    sm: { h: '28px', px: '10px', iconSize: '16px', font: theme.typeScale.sm, gap: theme.space.xs },
-    md: { h: '32px', px: '10px', iconSize: '18px', font: theme.typeScale.base, gap: theme.space.sm },
-    lg: { h: '36px', px: '10px', iconSize: '20px', font: theme.typeScale.lg, gap: theme.space.sm },
-    xl: { h: '40px', px: '12px', iconSize: '22px', font: theme.typeScale.xl, gap: theme.space.sm },
-    '2xl': { h: '44px', px: '12px', iconSize: '24px', font: theme.typeScale['2xl'], gap: theme.space.sm },
-    'icon-sm': { h: '28px', iconSize: '16px', font: theme.typeScale.sm },
-    icon: { h: '32px', iconSize: '20px', font: theme.typeScale.base },
-    'icon-lg': { h: '36px', iconSize: '24px', font: theme.typeScale.lg },
+  const SIZE_CONFIGS: Record<
+    ButtonSize,
+    {
+      h: string;
+      px?: string;
+      iconSize?: string;
+      font: Theme['typography']['scale']['sm'];
+      gap?: string;
+    }
+  > = {
+    xs: { h: '24px', px: '8px', iconSize: '14px', font: theme.typography.scale.xs, gap: theme.spacing.xs },
+    sm: { h: '28px', px: '10px', iconSize: '16px', font: theme.typography.scale.sm, gap: theme.spacing.xs },
+    md: { h: '32px', px: '10px', iconSize: '18px', font: theme.typography.scale.base, gap: theme.spacing.sm },
+    lg: { h: '36px', px: '10px', iconSize: '20px', font: theme.typography.scale.lg, gap: theme.spacing.sm },
+    xl: { h: '40px', px: '12px', iconSize: '22px', font: theme.typography.scale.xl, gap: theme.spacing.sm },
+    '2xl': { h: '44px', px: '12px', iconSize: '24px', font: theme.typography.scale['2xl'], gap: theme.spacing.sm },
+    'icon-sm': { h: '28px', iconSize: '16px', font: theme.typography.scale.sm },
+    icon: { h: '32px', iconSize: '20px', font: theme.typography.scale.base },
+    'icon-lg': { h: '36px', iconSize: '24px', font: theme.typography.scale.lg },
   };
 
   const { h, px, iconSize, font, gap } = SIZE_CONFIGS[size];
@@ -93,72 +63,147 @@ export const getVariantStyles = (theme: Theme, variant: ButtonVariant) => {
     default: css`
       background-color: ${theme.colors.background.button.default};
       color: ${theme.colors.text.inverse};
-      border-color: ${theme.colors.background.button.default};
-      ${getInteractionStyles(theme, {
-        bg: theme.colors.background.button.default,
-        color: theme.colors.text.inverse,
-        border: theme.colors.background.button.default,
-      })}
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.default},
+          ${theme.mode === 'light' ? 'white 20%' : 'black 20%'}
+        );
+      }
+
+      &:active:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.default},
+          ${theme.mode === 'light' ? 'white 50%' : 'black 40%'}
+        );
+      }
     `,
-    accent: css`
-      background-color: ${theme.colors.background.button.accent};
-      color: ${theme.colors.text.white};
-      border-color: ${theme.colors.background.button.accent};
-      ${getInteractionStyles(theme, {
-        bg: theme.colors.background.button.accent,
-        color: theme.colors.text.white,
-        border: theme.colors.background.accent,
-      })}
-    `,
+
     outline: css`
       background-color: ${theme.colors.background.button.outline};
-      color: ${theme.colors.text.default};
-      border-color: ${theme.colors.line.box};
-      ${getInteractionStyles(theme, {
-        bg: theme.colors.background.button.outline,
-        color: theme.colors.text.default,
-        border: theme.colors.line.box,
-      })}
+      color: ${theme.colors.text.primary};
+      border-color: ${theme.colors.border.button.default};
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.outline},
+          ${theme.mode === 'light' ? 'black 5%' : 'white 10%'}
+        );
+      }
+
+      &:active:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.outline},
+          ${theme.mode === 'light' ? 'black 3%' : 'white 2%'}
+        );
+        color: color-mix(in oklab, ${theme.colors.text.primary}, ${theme.mode === 'light' ? 'white 50%' : 'black 20%'});
+      }
     `,
+
     secondary: css`
       background-color: ${theme.colors.background.button.secondary};
-      color: ${theme.colors.text.default};
-      border-color: ${theme.colors.background.button.secondary};
-      ${getInteractionStyles(theme, {
-        bg: theme.colors.background.button.secondary,
-        color: theme.colors.text.default,
-        border: theme.colors.background.button.secondary,
-      })}
+      color: ${theme.colors.text.primary};
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.secondary},
+          ${theme.mode === 'light' ? 'black 10%' : 'white 10%'}
+        );
+      }
+
+      &:active:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.secondary},
+          ${theme.mode === 'light' ? 'black 5%' : 'white 1%'}
+        );
+        color: color-mix(in oklab, ${theme.colors.text.primary}, ${theme.mode === 'light' ? 'white 50%' : 'black 40%'});
+      }
     `,
+
     transparent: css`
-      background-color: transparent;
-      color: ${theme.colors.text.default};
-      border-color: transparent;
-      ${getInteractionStyles(theme, {
-        bg: theme.colors.background.layer0,
-        color: theme.colors.text.default,
-      })}
+      background-color: ${theme.colors.background.surface};
+      color: ${theme.colors.text.primary};
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.surface},
+          ${theme.mode === 'light' ? 'black 5%' : 'white 10%'}
+        );
+      }
+
+      &:active:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.surface},
+          ${theme.mode === 'light' ? 'black 3%' : 'white 8%'}
+        );
+        color: color-mix(in oklab, ${theme.colors.text.primary}, ${theme.mode === 'light' ? 'white 50%' : 'black 20%'});
+      }
     `,
+
     error: css`
       background-color: ${theme.colors.background.button.error};
       color: ${theme.colors.text.error};
-      border-color: ${theme.colors.background.button.error};
-      ${getInteractionStyles(theme, {
-        bg: theme.colors.background.button.error,
-        color: theme.colors.text.error,
-        border: theme.colors.background.button.error,
-      })}
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.error},
+          ${theme.mode === 'light' ? 'black 10%' : 'white 5%'}
+        );
+      }
+
+      &:active:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.error},
+          ${theme.mode === 'light' ? 'white 20%' : 'black 20%'}
+        );
+        color: color-mix(in oklab, ${theme.colors.text.error}, ${theme.mode === 'light' ? 'white 20%' : 'black 20%'});
+      }
     `,
+
     link: css`
-      color: ${theme.colors.text.default};
-      text-underline-offset: 4px;
-      border-color: transparent;
+      color: ${theme.colors.text.primary};
+      text-underline-offset: ${theme.spacing.xs};
       background-color: transparent;
 
       &:hover:not(:disabled) {
         text-decoration: underline;
       }
-      ${getInteractionStyles(theme, { color: theme.colors.text.default })}
+
+      &:active:not(:disabled) {
+        color: color-mix(in oklab, ${theme.colors.text.primary}, ${theme.mode === 'light' ? 'white 60%' : 'black 30%'});
+      }
+    `,
+
+    accent: css`
+      background-color: ${theme.colors.background.button.accent};
+      color: white;
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.accent},
+          ${theme.mode === 'light' ? 'black 10%' : 'white 10%'}
+        );
+      }
+
+      &:active:not(:disabled) {
+        background-color: color-mix(
+          in oklab,
+          ${theme.colors.background.button.accent},
+          ${theme.mode === 'light' ? 'black 2%' : 'white 2%'}
+        );
+        color: color-mix(in oklab, white, black 10%);
+      }
     `,
   };
 
@@ -180,10 +225,13 @@ export const buttonStyle = (theme: Theme, options: StyleOptions = {}) => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.1s ease-in-out;
+    transition: all 200ms ease;
     border: 1px solid transparent;
-
     border-radius: ${theme.radius[rounded]};
+
+    &:active:not(:disabled) {
+      transform: translateY(1px);
+    }
 
     ${getSizeStyles(theme, size)};
     ${getVariantStyles(theme, variant)};

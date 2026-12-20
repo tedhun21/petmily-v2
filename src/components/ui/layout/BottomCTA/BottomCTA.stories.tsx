@@ -30,7 +30,7 @@ export const Default: Story = {
             컨텐츠 아이템 {i + 1}
           </Box>
         ))}
-        <Text $color="subtle">맨 아래까지 내려보세요.</Text>
+        <Text $color="secondary">맨 아래까지 내려보세요.</Text>
       </div>
 
       {/* BottomCTA: 하단에 고정된 것처럼 보이지만, 실제로는 Flex의 마지막 자식임 */}

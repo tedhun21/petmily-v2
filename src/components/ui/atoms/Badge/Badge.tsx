@@ -9,7 +9,7 @@ export interface BadgeProps extends LabelHTMLAttributes<HTMLLabelElement> {
   variant?: BadgeVariant;
   size?: BadgeSize;
   rounded?: keyof Theme['radius'];
-  weight?: keyof Theme['fontWeight'];
+  weight?: keyof Theme['typography']['fontWeight'];
 }
 
 export default function Badge({

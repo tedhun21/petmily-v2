@@ -138,15 +138,15 @@ export default function ReservationPage() {
           $p="md"
           $br="lg"
           css={(theme) => css`
-            border: 1px solid ${theme.colors.line.box};
-            background-color: ${theme.colors.background.layer2};
+            border: 1px solid ${theme.colors.border.default};
+            background-color: ${theme.colors.background.box.default};
           `}
         >
           <Flex $dir="col" $gap="lg">
             <Flex $align="center" $gap="md">
               <CalendarDays />
               <Flex $dir="col" $gap="sm">
-                <Text $size="sm" $color="subtle">
+                <Text $size="sm" $color="secondary">
                   예약 날짜
                 </Text>
                 <Text>{displayDate}</Text>
@@ -155,7 +155,7 @@ export default function ReservationPage() {
             <Flex $align="center" $gap="md">
               <Clock />
               <Flex $dir="col" $gap="sm">
-                <Text $size="sm" $color="subtle">
+                <Text $size="sm" $color="secondary">
                   예약 시간
                 </Text>
                 <Text>{timeRange(reservation?.startTime, reservation?.endTime, true)}</Text>
@@ -165,12 +165,12 @@ export default function ReservationPage() {
               <Flex $align="center" $gap="md">
                 <MapPin />
                 <Flex $dir="col" $gap="sm">
-                  <Text $size="sm" $color="subtle">
+                  <Text $size="sm" $color="secondary">
                     돌봄 장소
                   </Text>
                   <Flex $dir="col">
                     <Text>{reservation?.address}</Text>
-                    <Text $size="xs" $color="subtle">
+                    <Text $size="xs" $color="secondary">
                       상세주소: {reservation?.detailAddress}
                     </Text>
                   </Flex>
@@ -230,7 +230,7 @@ export const Item = styled.li`
     left: calc(50% + 20px);
     width: calc(100% - 40px);
     height: 2px;
-    background: ${({ theme }) => theme.colors.line.divider.default};
+    background: ${({ theme }) => theme.colors.border.divider.default};
   }
 `;
 
@@ -254,14 +254,14 @@ export const Indicator = styled.div<{
   background: ${({ $active, $completed, theme }) =>
     $active || $completed ? theme.colors.background.accent : theme.colors.background.layer1};
 
-  ${({ theme }) => theme.typeScale.lg};
+  ${({ theme }) => theme.typography.scale.lg};
 `;
 
 export const Label = styled.span<{ $active: boolean }>`
   font-size: 12px;
   white-space: nowrap;
 
-  color: ${({ $active, theme }) => ($active ? theme.colors.text.accent : theme.colors.text.subtle)};
+  color: ${({ $active, theme }) => ($active ? theme.colors.text.accent : theme.colors.text.secondary)};
 
-  font-weight: ${({ $active, theme }) => ($active ? theme.fontWeight.bold : theme.fontWeight.regular)};
+  font-weight: ${({ $active, theme }) => ($active ? theme.typography.fontWeight.bold : theme.typography.fontWeight.regular)};
 `;

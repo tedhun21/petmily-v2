@@ -65,7 +65,7 @@ export default function SignPage() {
           }
         }
       }
-      toast.error('로그인에 실패헸어요. 다시 시도해 주세요');
+      toast.error('로그인에 실패했어요. 다시 시도해 주세요');
     },
   });
 

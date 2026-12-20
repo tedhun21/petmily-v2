@@ -99,7 +99,7 @@ export const SlidePreview: Story = {
     return (
       <Flex $dir="col" $gap="sm" $align="center">
         {['left', 'right', 'top', 'bottom'].map((side) => (
-          <Dialog.Root modal>
+          <Dialog.Root key={side} modal>
             <Dialog.Trigger asChild>
               <Button>{side}로 열기</Button>
             </Dialog.Trigger>

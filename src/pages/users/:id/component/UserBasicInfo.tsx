@@ -28,7 +28,7 @@ export default function UserBasicInfo({ user }: IProps) {
 
           <Flex $dir="col" $gap="xs">
             <Text $size="base">{user?.nickname}</Text>
-            <Text $size="xs" $color="subtle">
+            <Text $size="xs" $color="secondary">
               {user.role === UserRole.PETSITTER ? '펫시터' : '일반 회원'}
             </Text>
             {user.role === UserRole.PETSITTER ? (
@@ -58,5 +58,5 @@ const UserImageWrapper = styled(ImageWrapper)`
 `;
 
 const Body = styled.p`
-  ${({ theme }) => theme.typeScale.sm};
+  ${({ theme }) => theme.typography.scale.sm};
 `;

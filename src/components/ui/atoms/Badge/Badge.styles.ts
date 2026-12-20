@@ -18,7 +18,7 @@ const variantStyles = (theme: Theme, color: BadgeVariant) => {
 
     case 'outline':
       return css`
-        border-color: ${theme.colors.line.box};
+        border-color: ${theme.colors.border.default};
       `;
 
     case 'transparent':
@@ -41,8 +41,8 @@ const sizeStyles = (theme: Theme, size: BadgeSize) => {
     case 'sm':
       return css`
         padding: 2px 6px;
-        ${theme.typeScale.sm};
-        gap: ${theme.space.xs};
+        ${theme.typography.scale.sm};
+        gap: ${theme.spacing.xs};
         & svg,
         & i {
           width: 14px;
@@ -52,8 +52,8 @@ const sizeStyles = (theme: Theme, size: BadgeSize) => {
     case 'md':
       return css`
         padding: 4px 8px;
-        ${theme.typeScale.base};
-        gap: ${theme.space.sm};
+        ${theme.typography.scale.base};
+        gap: ${theme.spacing.sm};
         & svg,
         & i {
           width: 17px;
@@ -63,8 +63,8 @@ const sizeStyles = (theme: Theme, size: BadgeSize) => {
     case 'lg':
       return css`
         padding: 6px 12px;
-        ${theme.typeScale.lg};
-        gap: ${theme.space.sm};
+        ${theme.typography.scale.lg};
+        gap: ${theme.spacing.sm};
         & svg,
         & i {
           width: 20px;
@@ -77,7 +77,7 @@ const sizeStyles = (theme: Theme, size: BadgeSize) => {
 interface StyleProps {
   $variant: BadgeVariant;
   $size: BadgeSize;
-  $weight: keyof Theme['fontWeight'];
+  $weight: keyof Theme['typography']['fontWeight'];
   $rounded: keyof Theme['radius'];
 }
 
@@ -87,7 +87,7 @@ export const StyledBadge = styled('span', {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  font-weight: ${({ theme, $weight }) => theme.fontWeight[$weight]};
+  font-weight: ${({ theme, $weight }) => theme.typography.fontWeight[$weight]};
   white-space: nowrap;
   border: 1px solid transparent;
 

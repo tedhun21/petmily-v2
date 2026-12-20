@@ -23,7 +23,7 @@ export default function Confirm(props: IProps) {
           <CircleCheck
             size={28}
             css={(theme) => ({
-              color: checked ? theme.colors.text.accent : theme.colors.text.subtle,
+              color: checked ? theme.colors.text.accent : theme.colors.text.secondary,
               transition: 'color 0.2s',
             })}
           />
@@ -142,19 +142,19 @@ export default function Confirm(props: IProps) {
 
 const TextCenter = styled.div`
   text-align: center;
-  padding-bottom: ${({ theme }) => theme.space.md};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.line.divider.default};
+  padding-bottom: ${({ theme }) => theme.spacing.md};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border.divider.default};
 `;
 
 const Section = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
 const SectionTitle = styled.h3<{ $variant?: 'default' | 'error' }>`
-  ${({ theme }) => theme.typeScale.base};
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
+  ${({ theme }) => theme.typography.scale.base};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
   color: ${({ theme, $variant }) => ($variant === 'error' ? theme.colors.text.error : theme.colors.text.accent)};
   display: flex;
   align-items: center;
@@ -173,14 +173,14 @@ const SectionTitle = styled.h3<{ $variant?: 'default' | 'error' }>`
 const List = styled.ul`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
-const Item = styled.li<{ $weight?: keyof Theme['fontWeight'] }>`
+const Item = styled.li<{ $weight?: keyof Theme['typography']['fontWeight'] }>`
   list-style: none;
-  ${({ theme }) => theme.typeScale.sm};
-  color: ${({ theme }) => theme.colors.text.default};
-  font-weight: ${({ theme, $weight = 'medium' }) => theme.fontWeight[$weight]};
+  ${({ theme }) => theme.typography.scale.sm};
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-weight: ${({ theme, $weight = 'medium' }) => theme.typography.fontWeight[$weight]};
   line-height: 1.5;
   position: relative;
   padding-left: 14px;
@@ -189,34 +189,34 @@ const Item = styled.li<{ $weight?: keyof Theme['fontWeight'] }>`
     content: '•';
     position: absolute;
     left: 0;
-    color: ${({ theme }) => theme.colors.text.subtle};
+    color: ${({ theme }) => theme.colors.text.secondary};
   }
 `;
 
 const SubItem = styled.div`
-  color: ${({ theme }) => theme.colors.text.subtle};
-  ${({ theme }) => theme.typeScale.xs};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  ${({ theme }) => theme.typography.scale.xs};
   margin-top: 4px;
 `;
 
-const NoticeText = styled.div<{ $size?: keyof Theme['typeScale'] }>`
-  color: ${({ theme }) => theme.colors.text.subtle};
-  ${({ theme, $size = 'xs' }) => theme.typeScale[$size]};
+const NoticeText = styled.div<{ $size?: keyof Theme['typography']['scale'] }>`
+  color: ${({ theme }) => theme.colors.text.secondary};
+  ${({ theme, $size = 'xs' }) => theme.typography.scale[$size]};
   margin-top: 2px;
 `;
 
 const NoticeList = styled.ul`
   margin: 4px 0 8px 14px;
   padding-left: 12px;
-  border-left: 2px solid ${({ theme }) => theme.colors.line.divider.default};
+  border-left: 2px solid ${({ theme }) => theme.colors.border.divider.default};
   display: flex;
   flex-direction: column;
   gap: 4px;
 
   li {
     list-style: none;
-    ${({ theme }) => theme.typeScale.xs};
-    color: ${({ theme }) => theme.colors.text.subtle};
+    ${({ theme }) => theme.typography.scale.xs};
+    color: ${({ theme }) => theme.colors.text.secondary};
 
     &::before {
       content: '- ';

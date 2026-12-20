@@ -24,9 +24,7 @@ export default function ReviewsPage() {
 
   const { data, setSize, isLoading, isValidating, error } = useSWRInfinite(getKey, fetcher);
 
-  // 1. 빈 데이터 확인 (첫 페이지 통신 성공 후 결과가 0개일 때)
   const isEmpty = data && data.length > 0 && data[0]?.results?.length === 0;
-
   const lastPage = data?.[data.length - 1];
   const isEnd = lastPage?.pagination ? lastPage.pagination.page >= lastPage.pagination.totalPages : false;
 

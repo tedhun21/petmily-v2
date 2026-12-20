@@ -416,8 +416,8 @@ export default function FaQPage() {
 const Section = styled.section`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.space.xl};
-  padding: ${({ theme }) => theme.space.lg};
+  gap: ${({ theme }) => theme.spacing.xl};
+  padding: ${({ theme }) => theme.spacing.lg};
 `;
 
 const Wrapper = styled.div`
@@ -434,7 +434,7 @@ const AccordionTriggerStyle = styled(Accordion.Trigger)`
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: ${({ theme }) => theme.space.md};
+  padding: ${({ theme }) => theme.spacing.md};
   background-color: ${({ theme }) => theme.colors.background.box.default};
 
   &[data-state='open'] {
@@ -468,7 +468,7 @@ const slideUp = keyframes`
 
 const AccordionContentStyle = styled(Accordion.Content)`
   overflow: hidden;
-  padding: ${({ theme }) => theme.space.lg};
+  padding: ${({ theme }) => theme.spacing.lg};
 
   &[data-state='open'] {
     animation: ${slideDown} 300ms ease-out;
@@ -481,8 +481,8 @@ const AccordionContentStyle = styled(Accordion.Content)`
 
 const Answer = styled.div`
   display: flex;
-  gap: ${({ theme }) => theme.space.sm};
-  padding-left: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding-left: ${({ theme }) => theme.spacing.sm};
 
   img {
     width: 16px;
@@ -493,11 +493,11 @@ const Answer = styled.div`
 const ParagraphWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.space.sm};
-  color: ${({ theme }) => theme.colors.text.subtle};
-  ${({ theme }) => theme.typeScale.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  ${({ theme }) => theme.typography.scale.sm};
 
   p {
-    text-indent: ${({ theme }) => theme.space.xs};
+    text-indent: ${({ theme }) => theme.spacing.xs};
   }
 `;

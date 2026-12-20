@@ -18,18 +18,18 @@ const getSizeStyles = (theme: Theme, size: InputSize) => {
   switch (size) {
     case 'sm':
       return css`
-        padding: ${theme.space.xs} ${theme.space.sm};
-        ${theme.typeScale.sm};
+        padding: ${theme.spacing.xs} ${theme.spacing.sm};
+        ${theme.typography.scale.sm};
       `;
     case 'md':
       return css`
-        padding: ${theme.space.sm} ${theme.space.md};
-        ${theme.typeScale.base};
+        padding: ${theme.spacing.sm} ${theme.spacing.md};
+        ${theme.typography.scale.base};
       `;
     case 'lg':
       return css`
-        padding: ${theme.space.md} ${theme.space.lg};
-        ${theme.typeScale.lg};
+        padding: ${theme.spacing.md} ${theme.spacing.lg};
+        ${theme.typography.scale.lg};
       `;
   }
 };
@@ -39,7 +39,7 @@ const getVariantStyles = (theme: Theme, variant: InputVariant, error?: boolean) 
     case 'default':
       return css`
         border-style: solid;
-        border-color: ${theme.colors.line.input.default};
+        border-color: ${theme.colors.border.input.default};
 
         &:hover:not(:disabled) {
           background-color: color-mix(
@@ -52,23 +52,23 @@ const getVariantStyles = (theme: Theme, variant: InputVariant, error?: boolean) 
         &:focus {
           border-color: color-mix(
             in oklab,
-            ${theme.colors.line.input.default},
+            ${theme.colors.border.input.default},
             ${theme.mode === 'light' ? 'black' : 'white'} 30%
           );
         }
 
         ${error &&
         css`
-          border-color: ${theme.colors.line.input.error};
+          border-color: ${theme.colors.border.input.error};
           color: ${theme.colors.text.error};
           box-shadow:
             0 0 0 1px transparent,
-            0 0 0 3px color-mix(in oklab, ${theme.colors.line.input.error}, transparent 50%);
+            0 0 0 3px color-mix(in oklab, ${theme.colors.border.input.error}, transparent 50%);
 
           $:hover:not(:disabled) {
             border-color: color-mix(
               in oklab,
-              ${theme.colors.line.input.error},
+              ${theme.colors.border.input.error},
               ${theme.mode === 'light' ? 'black' : 'white'} 20%
             );
           }
@@ -76,7 +76,7 @@ const getVariantStyles = (theme: Theme, variant: InputVariant, error?: boolean) 
           &:focus {
             border-color: color-mix(
               in oklab,
-              ${theme.colors.line.input.error},
+              ${theme.colors.border.input.error},
               ${theme.mode === 'light' ? 'black' : 'white'} 40%
             );
           }
@@ -84,7 +84,7 @@ const getVariantStyles = (theme: Theme, variant: InputVariant, error?: boolean) 
       `;
     case 'search':
       return css`
-        border-color: ${theme.colors.line.input.default};
+        border-color: ${theme.colors.border.input.default};
       `;
   }
 };
@@ -92,12 +92,12 @@ const getVariantStyles = (theme: Theme, variant: InputVariant, error?: boolean) 
 export const Input = styled.input<InputProps>`
   font-weight: 500;
   transition: all 0.2s ease-in-out;
-  color: ${({ theme }) => theme.colors.text.default};
+  color: ${({ theme }) => theme.colors.text.primary};
   background-color: ${({ theme }) => theme.colors.background.input.default};
   border-width: 1px;
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.text.subtle};
+    color: ${({ theme }) => theme.colors.text.secondary};
   }
 
   &:focus:not(:disabled) {

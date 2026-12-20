@@ -78,11 +78,11 @@ export default function MyPetsitterSettings({ petsitter }: { petsitter: Petsitte
 const InfoList = styled.ul`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
 const ItemWrapper = styled.ul`
   display: flex;
   flex-wrap: wrap;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;

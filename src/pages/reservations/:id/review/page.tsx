@@ -259,7 +259,7 @@ export default function ReviewPage() {
         <Flex $dir="col" $gap="xl">
           <Flex $dir="col" $gap="xs">
             <Text $size="2xl">돌봄은 어떠셨나요?</Text>
-            <Text $size="xs" $weight="regular" $color="subtle">
+            <Text $size="xs" $weight="regular" $color="secondary">
               소중한 경험을 다른 보호자들과 나눠주세요.
             </Text>
           </Flex>
@@ -268,12 +268,12 @@ export default function ReviewPage() {
             $p="md"
             $br="md"
             css={(theme) => css`
-              border: 1px solid ${theme.colors.line.box};
-              background-color: ${theme.colors.background.layer2};
+              border: 1px solid ${theme.colors.border.default};
+              background-color: ${theme.colors.background.box.default};
             `}
           >
             <Flex $dir="col" $gap="md">
-              <Text $size="xs" $color="subtle">
+              <Text $size="xs" $color="secondary">
                 리뷰 대상
               </Text>
               <Flex $gap="md">
@@ -308,13 +308,13 @@ export default function ReviewPage() {
             $p="md"
             $br="md"
             css={(theme) => css`
-              border: 1px solid ${theme.colors.line.box};
-              background-color: ${theme.colors.background.layer2};
+              border: 1px solid ${theme.colors.border.default};
+              background-color: ${theme.colors.background.box.default};
             `}
           >
             <Flex $dir="col" $gap="md">
               <Flex $dir="col" $gap="md">
-                <Text $size="xs" $color="subtle">
+                <Text $size="xs" $color="secondary">
                   돌봄 정보
                 </Text>
 
@@ -388,18 +388,18 @@ export default function ReviewPage() {
               <Text $size="xl" css={{ lineHeight: 1 }}>
                 {star.toFixed(1)}
               </Text>
-              <Text $size="sm" $color="subtle" css={{ lineHeight: 1 }}>
+              <Text $size="sm" $color="secondary" css={{ lineHeight: 1 }}>
                 / 5.0
               </Text>
             </Flex>
-            <Text $size="sm" $color="subtle">
+            <Text $size="sm" $color="secondary">
               {getStarMessage(star)}
             </Text>
           </Flex>
 
           <Flex $dir="col" $gap="sm">
             <Text>돌봄 경험을 들려주세요</Text>
-            <Text $size="xs" $color="subtle">
+            <Text $size="xs" $color="secondary">
               펫시터와 함께한 소중한 경험을 자유롭게 남겨주세요.
             </Text>
             <TextArea placeholder="펫시터의 돌봄 서비스에 대한 경험을 자유롭게 작성해주세요." {...register('body')} />
@@ -410,7 +410,7 @@ export default function ReviewPage() {
               <Text $size="base">사진 첨부</Text>
 
               <Flex $align="center" $gap="xs">
-                <Text $size="xs" $color="subtle">
+                <Text $size="xs" $color="secondary">
                   선택 · 최대 5장
                 </Text>
               </Flex>
@@ -565,11 +565,11 @@ const PetImageWrapper = styled(ImageWrapper)`
 const TextArea = styled.textarea`
   width: 100%;
   height: 100px;
-  padding: ${({ theme }) => theme.space.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
   background-color: ${({ theme }) => theme.colors.background.input.default};
   border-radius: ${({ theme }) => theme.radius.md};
-  color: ${({ theme }) => theme.colors.text.default};
-  ${({ theme }) => theme.typeScale.sm};
+  color: ${({ theme }) => theme.colors.text.primary};
+  ${({ theme }) => theme.typography.scale.sm};
 
   &:hover {
     background-color: color-mix(

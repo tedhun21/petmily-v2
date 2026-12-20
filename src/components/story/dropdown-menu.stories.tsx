@@ -86,8 +86,8 @@ export const Placement: Story = {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: theme.space['3xl'],
-            padding: theme.space['4xl'],
+            gap: theme.spacing['3xl'],
+            padding: theme.spacing['4xl'],
             borderRadius: theme.radius.lg,
             background: theme.colors.background.layer1,
           })}
@@ -247,7 +247,7 @@ const dropdownContentStyle = (theme: Theme) => css`
   min-width: 180px;
   padding: 8px;
   border-radius: ${theme.radius.lg};
-  background-color: ${theme.colors.background.white};
+  background-color: ${theme.colors.background.surface};
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
   transform-origin: var(--popper-transform-origin);
 
@@ -270,7 +270,7 @@ const DropdownMenuItemStyle = styled(DropdownMenu.Item)`
   border: 0;
   border-radius: 8px;
   padding: 10px 12px;
-  color: ${({ theme }) => theme.colors.text.black};
+  color: ${({ theme }) => theme.colors.text.primary};
   text-align: left;
   cursor: pointer;
   &:focus {
@@ -279,7 +279,7 @@ const DropdownMenuItemStyle = styled(DropdownMenu.Item)`
 
   &[data-highlighted] {
     background-color: ${({ theme }) => theme.colors.background.accent};
-    color: ${({ theme }) => theme.colors.text.white};
+    color: ${({ theme }) => theme.colors.text.inverse};
   }
 
   &[data-disabled] {
@@ -296,7 +296,7 @@ const DropdownMenuSubTriggerStyle = styled(DropdownMenu.SubTrigger)`
   border: 0;
   border-radius: 8px;
   padding: 10px 12px;
-  color: ${({ theme }) => theme.colors.text.black};
+  color: ${({ theme }) => theme.colors.text.primary};
   text-align: left;
   cursor: pointer;
   &:focus {
@@ -305,7 +305,7 @@ const DropdownMenuSubTriggerStyle = styled(DropdownMenu.SubTrigger)`
 
   &[data-highlighted] {
     background-color: ${({ theme }) => theme.colors.background.accent};
-    color: ${({ theme }) => theme.colors.text.white};
+    color: ${({ theme }) => theme.colors.text.inverse};
   }
 
   &[data-state='open'] {

@@ -72,7 +72,7 @@ export default function LocationContent({ moveToNextEmptyField }: LocationConten
         <Flex $dir="col" $gap="sm">
           {/* 최근 검색 */}
           <Box>
-            <Text $size="xs" $color="subtle">
+            <Text $size="xs" $color="secondary">
               최근 검색 내역
             </Text>
             <Flex $wrap="wrap">
@@ -103,7 +103,7 @@ export default function LocationContent({ moveToNextEmptyField }: LocationConten
           {/* 인기 지역 */}
           {hasPopularLocations && (
             <Box $mt="md">
-              <Text $size="xs" $color="subtle">
+              <Text $size="xs" $color="secondary">
                 인기 지역
               </Text>
               <Flex $dir="col" $gap="lg">

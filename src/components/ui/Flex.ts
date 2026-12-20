@@ -6,12 +6,12 @@ export type FlexProps = {
   $justify?: 'start' | 'end' | 'center' | 'between' | 'around' | 'evenly';
   $align?: 'stretch' | 'start' | 'end' | 'center' | 'baseline';
   $wrap?: 'nowrap' | 'wrap' | 'wrap-reverse';
-  $gap?: number | keyof Theme['space'];
+  $gap?: number | keyof Theme['spacing'];
 };
 
-const getGap = (gap?: number | keyof Theme['space'], theme?: Theme) => {
+const getGap = (gap?: number | keyof Theme['spacing'], theme?: Theme) => {
   if (typeof gap === 'number') return `${gap}px`;
-  if (theme && gap) return theme.space[gap];
+  if (theme && gap) return theme.spacing[gap];
   return undefined;
 };
 

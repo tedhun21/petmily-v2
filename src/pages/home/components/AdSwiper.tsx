@@ -25,7 +25,7 @@ export default function AdSwiper() {
 const CustomSwiper = styled(Swiper)`
   width: 100%;
   border-radius: ${({ theme }) => theme.radius.md};
-  box-shadow: ${({ theme }) => theme.shadow.dp01};
+  box-shadow: ${({ theme }) => theme.shadow.sm};
 `;
 
 const AdImage = styled.img`

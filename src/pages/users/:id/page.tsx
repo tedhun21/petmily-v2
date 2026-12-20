@@ -87,17 +87,13 @@ export default function ProfilePage() {
                 <Spinner />
               ) : paw?.id ? (
                 <Flex $align="center" $gap="sm">
-                  <Text $size="lg" $color="inherit">
-                    unpaw
-                  </Text>
+                  <Text $size="lg">unpaw</Text>
                   <PawPrint size={24} />
                 </Flex>
               ) : (
                 <Flex $align="center" $gap="sm">
-                  <Text $size="lg" $color="inherit">
-                    paw
-                  </Text>
-                  <PawPrint size={24} fill="currentColor" />
+                  <Text $size="lg">paw</Text>
+                  <PawPrint size={24} fill="white" style={{ color: 'white' }} />
                 </Flex>
               )}
             </Button>
@@ -154,6 +150,7 @@ export default function ProfilePage() {
           {user?.role === UserRole.PETSITTER && <PetsitterReviews id={user.id} />}
         </Flex>
       </Box>
+
       {user?.role === UserRole.PETSITTER && (
         <BottomCTA>
           <Button variant="accent" size="xl" fullWidth asChild>

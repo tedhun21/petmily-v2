@@ -16,6 +16,7 @@ export const Container = styled.div`
   justify-content: center;
   height: 100vh;
   overflow: hidden;
+  background-color: ${({ theme }) => theme.colors.background.canvas};
 `;
 
 export const Wrapper = styled.div`
@@ -24,6 +25,6 @@ export const Wrapper = styled.div`
   max-width: 600px;
   height: 100%;
   overflow-y: auto;
-  background-color: ${({ theme }) => theme.colors.background.layer0};
+  background-color: ${({ theme }) => theme.colors.background.surface};
   padding-bottom: var(--bottom-cta-height, 0px);
 `;

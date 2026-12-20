@@ -126,7 +126,7 @@ export default function MessageLine({
 
               {/* 내 메시지이고 읽지 않은 사람이 있을 때 (sent 상태에서만 표시) */}
               {confirmed && unreadCount > 0 && (
-                <Text $size="xs" $color="text.accent.default" $weight="bold">
+                <Text $size="xs" $color="accent" $weight="bold">
                   {unreadCount}
                 </Text>
               )}
@@ -140,7 +140,7 @@ export default function MessageLine({
 
 const Item = styled.div<{ $isMine: boolean }>`
   display: flex;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 
   ${({ $isMine }) =>
     $isMine
@@ -171,11 +171,11 @@ const MessageWrapper = styled.div<{ $isMine: boolean }>`
   flex-grow: 1;
   flex-direction: ${({ $isMine }) => ($isMine ? 'row-reverse' : 'row')};
   align-items: flex-end;
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
 const Bubble = styled.div<{ $isMine: boolean }>`
-  padding: ${({ theme }) => theme.space.md};
+  padding: ${({ theme }) => theme.spacing.md};
   background-color: ${({ theme, $isMine }) =>
     $isMine ? theme.colors.background.box.accent : theme.colors.background.box.default};
   border-radius: ${({ theme }) => theme.radius.md};
@@ -183,7 +183,7 @@ const Bubble = styled.div<{ $isMine: boolean }>`
   max-width: 100%;
 
   > span {
-    color: ${({ theme, $isMine }) => ($isMine ? theme.colors.text.white : theme.colors.text.default)};
+    color: ${({ theme, $isMine }) => ($isMine ? theme.colors.text.inverse : theme.colors.text.primary)};
     word-wrap: break-word;
   }
 `;

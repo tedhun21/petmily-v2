@@ -28,7 +28,7 @@ export default function PetContainer({ pets }: PetContainerProps) {
     >
       {pets?.map((pet: Pet) => (
         <SwiperSlide key={pet.id}>
-          <Box $p="md" $br="lg" $shadow="dp03">
+          <Box $p="md" $br="lg" $shadow="lg">
             <Flex $dir="col" $gap="md">
               <Flex $align="center" $gap="sm">
                 <PetImage>
@@ -66,12 +66,12 @@ const CustomSwiper = styled(Swiper)`
   width: 100%;
   padding-bottom: 20px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid ${({ theme }) => theme.colors.line.box};
+  border: 1px solid ${({ theme }) => theme.colors.border.default};
 `;
 
 const PetImage = styled(ImageWrapper)`
   width: 60px;
   height: 60px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
 `;

@@ -265,7 +265,7 @@ export default function EditMePage() {
                   transform: translate(-50%, -50%);
                   z-index: ${theme.zIndex.dialog};
                   background-color: ${theme.colors.background.box.default};
-                  padding: ${theme.space.lg};
+                  padding: ${theme.spacing.lg};
                   border-radius: ${theme.radius.md};
                 `}
               >
@@ -276,7 +276,7 @@ export default function EditMePage() {
                 </Dialog.Title>
                 <Dialog.Description
                   css={(theme) => css`
-                    margin-top: ${theme.space['xl']};
+                    margin-top: ${theme.spacing['xl']};
                   `}
                 >
                   정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
@@ -284,7 +284,7 @@ export default function EditMePage() {
                 <Flex
                   $gap="md"
                   css={(theme) => css`
-                    margin-top: ${theme.space.lg};
+                    margin-top: ${theme.spacing.lg};
                   `}
                 >
                   <Button variant="error" css={{ width: '100%' }} onClick={handleUserDelete}>
@@ -486,7 +486,7 @@ export default function EditMePage() {
                             {locations.map((location) => (
                               <Box as="li" key={location} $px="sm" $py="xs" $br="md" $bg="accent">
                                 <Flex $align="center" $gap="xs">
-                                  <Text $size="sm" $color="white">
+                                  <Text $size="sm" $color="inverse">
                                     {location}
                                   </Text>
                                   <Button
@@ -665,12 +665,12 @@ export const InputWrapper = styled.div`
 
 const TextArea = styled.textarea`
   width: 80%;
-  padding: ${({ theme }) => theme.space.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
   background-color: ${({ theme }) => theme.colors.background.input.default};
-  border: 1px solid ${({ theme }) => theme.colors.line.input.default};
+  border: 1px solid ${({ theme }) => theme.colors.border.input.default};
   border-radius: ${({ theme }) => theme.radius.md};
-  color: ${({ theme }) => theme.colors.text.default};
-  ${({ theme }) => theme.typeScale.base};
+  color: ${({ theme }) => theme.colors.text.primary};
+  ${({ theme }) => theme.typography.scale.base};
 
   &:hover {
     background-color: color-mix(
@@ -689,11 +689,11 @@ const PetSpeciesButtonContainer = styled.div`
 `;
 
 const DayLabel = styled.label<{ $isSelected?: boolean }>`
-  padding: ${({ theme }) => theme.space.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
   background-color: ${({ theme, $isSelected }) =>
     $isSelected ? theme.colors.background.box.accent : theme.colors.background.box.default};
   border-radius: ${({ theme }) => theme.radius.md};
-  color: ${({ theme }) => theme.colors.text.white};
+  color: ${({ theme }) => theme.colors.text.inverse};
 
   transition:
     background-color 0.3s ease-in-out,

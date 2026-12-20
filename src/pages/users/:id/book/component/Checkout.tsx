@@ -40,14 +40,14 @@ export default function Checkout({ petsitterUser }: IProps) {
       <Box $p="md" css={{ flex: 1, overflowY: 'auto' }}>
         <Flex $dir="col" $gap="xl">
           {petsitter && (
-            <Box $p="lg" $bg="default" $br="lg" $shadow="dp01">
+            <Box $p="lg" $bg="default" $br="lg" $shadow="sm">
               <Text $size="lg" $weight="bold">
                 {petsitter.nickname} 펫시터
               </Text>
             </Box>
           )}
 
-          <Box $p="lg" $bg="default" $br="lg" $shadow="dp01">
+          <Box $p="lg" $bg="default" $br="lg" $shadow="sm">
             <Text $size="lg" $weight="bold">
               예약 정보
             </Text>

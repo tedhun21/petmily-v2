@@ -8,6 +8,7 @@ import Box from '@/components/ui/Box';
 import Flex from '@/components/ui/Flex';
 import dayjs from 'dayjs';
 import { formatStatus } from '../:id/page';
+import { css } from '@emotion/react';
 
 interface CareCardProps {
   reservation: Reservation;
@@ -25,7 +26,14 @@ export default function ReservationCard({ reservation }: CareCardProps) {
 
   return (
     <Link to={`/reservations/${reservation?.id}`}>
-      <Box $p="md" $br="lg" $shadow="dp01">
+      <Box
+        $p="md"
+        $br="lg"
+        $shadow="lg"
+        css={(theme) => css`
+          border: 1px solid ${theme.colors.border.default};
+        `}
+      >
         <Flex $dir="col" $gap="sm">
           <Flex $justify="between">
             <Flex $align="center" $gap="sm">
@@ -34,7 +42,7 @@ export default function ReservationCard({ reservation }: CareCardProps) {
               </PetsitterImageWrapper>
               <Text $size="base">{reservation?.petsitterUser?.nickname}</Text>
             </Flex>
-            <Text $size="lg" $weight="bold" $color="highlight">
+            <Text $size="lg" $weight="bold" $color="accent">
               {formatStatus(reservation?.status)}
             </Text>
           </Flex>

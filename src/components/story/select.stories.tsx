@@ -23,11 +23,11 @@ const SelectTriggerStyle = styled(Select.Trigger)`
   display: inline-flex;
   justify-content: space-between;
   align-items: center;
-  gap: ${({ theme }) => theme.space.md};
+  gap: ${({ theme }) => theme.spacing.md};
   min-width: 180px;
-  padding: ${({ theme }) => `${theme.space.md} ${theme.space.lg}`};
+  padding: ${({ theme }) => `${theme.spacing.md} ${theme.spacing.lg}`};
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid ${({ theme }) => theme.colors.line.box};
+  border: 1px solid ${({ theme }) => theme.colors.border.default};
   background-color: ${({ theme }) => theme.colors.background.layer1};
   color: ${({ theme }) => theme.colors.text.accent};
   font-size: 14px;
@@ -39,7 +39,7 @@ const SelectTriggerStyle = styled(Select.Trigger)`
   }
 
   &:focus-visible {
-    border-color: ${({ theme }) => theme.colors.line.box};
+    border-color: ${({ theme }) => theme.colors.border.default};
   }
 
   &:disabled {
@@ -53,7 +53,7 @@ const SelectContentStyle = styled(Select.Content)`
   min-width: 180px;
   background-color: ${({ theme }) => theme.colors.background.layer1};
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid ${({ theme }) => theme.colors.line.box};
+  border: 1px solid ${({ theme }) => theme.colors.border.default};
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
   padding: 4px;
   z-index: 50;
@@ -63,7 +63,7 @@ const SelectItemStyle = styled(Select.Item)`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: ${({ theme }) => `${theme.space.sm} ${theme.space.md}`};
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
   border-radius: ${({ theme }) => theme.radius.sm};
   font-size: 14px;
   color: ${({ theme }) => theme.colors.text.accent};
@@ -83,15 +83,15 @@ const SelectItemStyle = styled(Select.Item)`
 `;
 
 const SelectLabelStyle = styled(Select.Label)`
-  padding: ${({ theme }) => `${theme.space.xs} ${theme.space.md}`};
+  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.md}`};
   font-size: 12px;
   font-weight: 600;
-  color: ${({ theme }) => theme.colors.text.subtle};
+  color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
 const SelectSeparatorStyle = styled(Select.Separator)`
   height: 1px;
-  background-color: ${({ theme }) => theme.colors.line.divider};
+  background-color: ${({ theme }) => theme.colors.border.divider.default};
   margin: 4px 0;
 `;
 

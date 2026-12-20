@@ -26,6 +26,20 @@ import { keyframes } from '@emotion/react';
 import CustomDaumPostcode, { type PostcodeData } from '@/components/CustomDaumPostcode';
 import SelectDatePopover from './component/SelectDatePopover';
 
+interface DraftReservation {
+  id: number;
+  createdAt: string;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  zipcode: string;
+  address: string;
+  detailAddress: string;
+  body?: string | null;
+  pets: { id: number }[];
+}
+
 const schema = yup.object().shape({
   petIds: yup
     .array()
@@ -58,7 +72,7 @@ export default function BookPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const hasShownDraftToast = useRef(false);
+  const populatedDraftId = useRef<number | null>(null);
   const [section, setSection] = useState('pets');
   const [postcodeOpen, setPostcodeOpen] = useState(false);
 
@@ -76,6 +90,7 @@ export default function BookPage() {
       body: null,
     },
   });
+  const { reset } = methods;
 
   const petIds = useWatch({ control: methods.control, name: 'petIds' });
   const term = useWatch({ control: methods.control, name: 'term' });
@@ -121,40 +136,32 @@ export default function BookPage() {
   const { data: reservedSlots } = useSWR(getKey(id, term), fetcher);
 
   // 펫시터와 작성중(DRAFT)인 예약이 있는지
-  const { data: draftReservation } = useAuthSWR(
+  const { data: draftReservations, isLoading: isDraftQueryLoading } = useAuthSWR<{ results: DraftReservation[] }>(
     petsitter?.id ? `/reservations?status=draft&petsitterId=${petsitter.id}` : null,
     fetcher,
   );
+  const isDraftLoading = !petsitter?.id || isDraftQueryLoading;
+
+  const latestDraft = draftReservations?.results[0];
 
   useEffect(() => {
-    if (hasShownDraftToast.current || !draftReservation) return;
+    if (!latestDraft || populatedDraftId.current === latestDraft.id) return;
 
-    const draftList = Array.isArray(draftReservation)
-      ? draftReservation
-      : draftReservation.results
-        ? draftReservation.results
-        : [draftReservation];
-
-    const latestDraft = draftList.sort(
-      (a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )[0];
-
-    if (!latestDraft) return;
-
-    hasShownDraftToast.current = true;
-
-    toast.info('작성 중이던 예약 내용이 있습니다.', {
-      description: '이전에 작성하던 예약을 이어서 진행하시겠습니까?',
-      duration: 10000,
-      action: {
-        label: '이어서 작성하기',
-        onClick: () => {
-          // 이미 서버에 저장된 DRAFT 예약의 확인 페이지로 즉시 이동
-          navigate(`/users/${petsitter.id}/book/${latestDraft.id}/confirm`);
-        },
+    reset({
+      petIds: latestDraft.pets.map((pet) => pet.id),
+      term: {
+        from: dayjs(latestDraft.startDate).toDate(),
+        to: dayjs(latestDraft.endDate).toDate(),
       },
+      startTime: latestDraft.startTime.slice(0, 5),
+      endTime: latestDraft.endTime.slice(0, 5),
+      zipcode: latestDraft.zipcode,
+      address: latestDraft.address,
+      detailAddress: latestDraft.detailAddress,
+      body: latestDraft.body ?? null,
     });
-  }, [draftReservation, methods]);
+    populatedDraftId.current = latestDraft.id;
+  }, [latestDraft, reset]);
 
   const handleComplete = (data: PostcodeData) => {
     if (data) {
@@ -195,7 +202,7 @@ export default function BookPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onSubmit = async (data: FormValues) => {
-    if (isSubmitting) return;
+    if (isSubmitting || isDraftLoading) return;
 
     const { petIds, term, startTime, endTime, zipcode, address, detailAddress, body } = data;
 
@@ -218,23 +225,10 @@ export default function BookPage() {
     try {
       setIsSubmitting(true);
 
-      // 이미 서버에 존재하는 DRAFT 예약이 있는지 확인
-      const draftList = Array.isArray(draftReservation)
-        ? draftReservation
-        : draftReservation?.results
-          ? draftReservation.results
-          : draftReservation
-            ? [draftReservation]
-            : [];
-
-      const latestDraft = draftList.sort(
-        (a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )[0];
-
       let reservationId: number;
 
       if (latestDraft?.id) {
-        // 기존 DRAFT가 있으면 새로 만들지 않고 PATCH로 업데이트 (409 conflict 방지)
+        // 기존 DRAFT가 있으면 새로 만들지 않고 PATCH로 업데이트
         await patcher(`/reservations/${latestDraft.id}`, { arg: payload });
         reservationId = latestDraft.id;
       } else {
@@ -268,7 +262,6 @@ export default function BookPage() {
           <Accordion.Root type="single" collapsible value={section} onValueChange={setSection}>
             <Box $p="lg">
               <Flex $dir="col" $gap="lg">
-                {/* 1. 펫 */}
                 <StyledAccordionItem value="pets">
                   <Accordion.Header>
                     <StyledAccordionTrigger>
@@ -313,7 +306,6 @@ export default function BookPage() {
                   </StyledAccordionContent>
                 </StyledAccordionItem>
 
-                {/* 2. 날짜/시간 */}
                 <StyledAccordionItem value="datetime">
                   <Accordion.Header>
                     <StyledAccordionTrigger>
@@ -341,7 +333,7 @@ export default function BookPage() {
                           <Text $weight="bold" $size="base">
                             방문 날짜
                           </Text>
-                          <Text $size="xs" $color="subtle">
+                          <Text $size="xs" $color="secondary">
                             예약 가능한 날짜만 표시됩니다
                           </Text>
                         </Flex>
@@ -388,7 +380,6 @@ export default function BookPage() {
                   </StyledAccordionContent>
                 </StyledAccordionItem>
 
-                {/* 3. 방문주소 */}
                 <StyledAccordionItem value="address">
                   <Accordion.Header>
                     <StyledAccordionTrigger>
@@ -407,7 +398,7 @@ export default function BookPage() {
                         <Flex
                           css={(theme) => css`
                             flex: 1;
-                            gap: ${theme.space.md};
+                            gap: ${theme.spacing.md};
                           `}
                         >
                           <Input
@@ -505,7 +496,7 @@ export default function BookPage() {
               size="xl"
               fullWidth
               variant={isRequiredComplete ? 'accent' : 'default'}
-              disabled={!isRequiredComplete || isSubmitting}
+              disabled={!isRequiredComplete || isSubmitting || isDraftLoading}
             >
               {isSubmitting ? '진행 중...' : '예약하기'}
             </Button>
@@ -517,9 +508,10 @@ export default function BookPage() {
 }
 
 const StyledAccordionItem = styled(Accordion.Item)`
-  padding: ${({ theme }) => theme.space.lg};
+  padding: ${({ theme }) => theme.spacing.lg};
+  border: 1px solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radius.lg};
-  box-shadow: ${({ theme }) => theme.shadow.dp03};
+  box-shadow: ${({ theme }) => theme.shadow.lg};
 `;
 
 const AccordionChevron = styled(ChevronDown)`
@@ -563,7 +555,7 @@ const slideUp = keyframes`
 
 const StyledAccordionContent = styled(Accordion.Content)`
   overflow: hidden;
-  padding: ${({ theme }) => theme.space.md};
+  padding: ${({ theme }) => theme.spacing.md};
 
   &[data-state='open'] {
     animation: ${slideDown} 300ms ease-out;

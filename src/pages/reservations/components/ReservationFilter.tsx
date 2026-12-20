@@ -55,7 +55,7 @@ export default function ReservationFilter() {
             display: flex;
             border-radius: 8px;
             background-color: ${theme.colors.background.box.default};
-            border: 1px solid ${theme.colors.line.box};
+            border: 1px solid ${theme.colors.border.default};
             overflow: hidden;
           `}
         >
@@ -65,12 +65,10 @@ export default function ReservationFilter() {
               value={el.value}
               data-status={el.value}
               css={(theme) => css`
-                padding: 8px 12px;
+                padding: ${theme.spacing.md} ${theme.spacing.lg};
                 transition: 0.3s ease-in-out;
 
                 &[data-state='on'] {
-                  color: ${theme.colors.text.white};
-
                   &[data-status='pending'] {
                     background-color: ${colors.orange300};
                   }
@@ -99,8 +97,8 @@ export default function ReservationFilter() {
             css={(theme) => css`
               display: inline-flex;
               align-items: center;
-              padding: ${theme.space.sm};
-              border: 1px solid ${theme.colors.line.input.default};
+              padding: ${theme.spacing.sm};
+              border: 1px solid ${theme.colors.border.input.default};
               border-radius: ${theme.radius.md};
 
               &:focus {
@@ -116,8 +114,8 @@ export default function ReservationFilter() {
               position="popper"
               css={(theme) => css`
                 background-color: ${theme.colors.background.box.default};
-                border-radius: ${theme.space.md};
-                padding: ${theme.space.md};
+                border-radius: ${theme.spacing.md};
+                padding: ${theme.spacing.md};
               `}
             >
               <Select.Viewport>
@@ -127,11 +125,11 @@ export default function ReservationFilter() {
                       key={month}
                       value={month}
                       css={(theme) => css`
-                        padding: ${theme.space.sm};
+                        padding: ${theme.spacing.sm};
                         border-radius: ${theme.radius.md};
 
                         &[data-state='checked'] {
-                          color: ${theme.colors.text.white};
+                          color: ${theme.colors.text.inverse};
                           background-color: ${theme.colors.background.accent};
                         }
                       `}
@@ -142,7 +140,7 @@ export default function ReservationFilter() {
                 ) : (
                   <div
                     css={(theme) => css`
-                      ${theme.typeScale.sm};
+                      ${theme.typography.scale.sm};
                     `}
                   >
                     선택 가능한 항목이 없습니다
@@ -161,6 +159,6 @@ const Sticky = styled.div`
   position: sticky;
   top: var(--navigation-header-height, 0px);
   z-index: ${({ theme }) => theme.zIndex.header};
-  padding: ${({ theme }) => theme.space.sm};
-  background-color: ${({ theme }) => theme.colors.background.layer0};
+  padding: ${({ theme }) => theme.spacing.sm};
+  background-color: ${({ theme }) => theme.colors.background.surface};
 `;

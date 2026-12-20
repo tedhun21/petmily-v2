@@ -315,7 +315,7 @@ export default function JournalPage() {
                 css={(theme) => css`
                   display: inline-block;
                   background-color: ${colors.blue100};
-                  padding: ${theme.space.md};
+                  padding: ${theme.spacing.md};
                   border-radius: ${theme.radius.full};
                 `}
               >
@@ -325,7 +325,7 @@ export default function JournalPage() {
                 <Text $size="base" $weight="bold">
                   돌봄 활동 추가
                 </Text>
-                <Text $size="xs" $color="subtle">
+                <Text $size="xs" $color="secondary">
                   오늘의 활동을 선택해주세요
                 </Text>
               </Flex>
@@ -401,5 +401,5 @@ export default function JournalPage() {
 const AcitivityButtonList = styled.div`
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: ${({ theme }) => theme.space.xs};
+  gap: ${({ theme }) => theme.spacing.xs};
 `;

@@ -68,15 +68,15 @@ export default function PetsitterInfo({ petsitter }: IProps) {
 const Wrapper = styled.ul`
   display: flex;
   flex-wrap: wrap;
-  gap: ${({ theme }) => theme.space.xs};
+  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const Card = styled.li`
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: ${({ theme }) => theme.space.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  padding: ${({ theme }) => theme.spacing.md};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radius.lg};
-  gap: ${({ theme }) => theme.space.sm};
+  gap: ${({ theme }) => theme.spacing.sm};
 `;

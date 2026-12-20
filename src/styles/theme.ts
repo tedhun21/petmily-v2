@@ -3,19 +3,20 @@ import { colors } from './colors';
 export type Theme = {
   mode: 'light' | 'dark';
 
-  typeScale: {
-    xs: string;
-    sm: string;
-    base: string;
-    lg: string;
-    xl: string;
-    ['2xl']: string;
-  };
-
-  fontWeight: {
-    regular: number;
-    medium: number;
-    bold: number;
+  typography: {
+    scale: {
+      xs: { fontSize: string; lineHeight: string };
+      sm: { fontSize: string; lineHeight: string };
+      base: { fontSize: string; lineHeight: string };
+      lg: { fontSize: string; lineHeight: string };
+      xl: { fontSize: string; lineHeight: string };
+      ['2xl']: { fontSize: string; lineHeight: string };
+    };
+    fontWeight: {
+      regular: number;
+      medium: number;
+      bold: number;
+    };
   };
 
   radius: {
@@ -28,7 +29,7 @@ export type Theme = {
     full: string;
   };
 
-  space: {
+  spacing: {
     xs: string;
     sm: string;
     md: string;
@@ -52,35 +53,34 @@ export type Theme = {
 
   colors: {
     text: {
-      default: string;
-      subtle: string;
+      primary: string;
+      secondary: string;
       accent: string;
       inverse: string;
+      disabled: string;
       success: string;
       error: string;
       warning: string;
-      disabled: string;
-      white: string;
-      black: string;
     };
-    line: {
+
+    border: {
+      default: string;
+      button: {
+        default: string;
+      };
       input: {
         default: string;
         error: string;
       };
-      box: string;
       divider: {
         default: string;
         accent: string;
       };
     };
-    background: {
-      white: string;
-      black: string;
 
-      layer0: string;
-      layer1: string;
-      layer2: string;
+    background: {
+      surface: string;
+      canvas: string;
 
       accent: string;
       error: string;
@@ -108,6 +108,7 @@ export type Theme = {
         default: string;
         accent: string;
       };
+
       input: {
         default: string;
         disabled: string;
@@ -116,30 +117,30 @@ export type Theme = {
   };
 
   shadow: {
-    onlyBottom: string;
-    dp01: string;
-    dp02: string;
-    dp03: string;
-    dp04: string;
+    bottom: string;
+    sm: string;
+    md: string;
+    lg: string;
+    xl: string;
     inset: string;
   };
 };
 
-// Base Theme
 const baseTheme = {
-  typeScale: {
-    xs: 'font-size: 0.75rem; line-height: 1rem;',
-    sm: 'font-size: 0.8rem; line-height: 1rem;',
-    base: 'font-size: 0.875rem; line-height: 1.25rem;',
-    lg: 'font-size: 1rem; line-height: 1.5rem;',
-    xl: 'font-size: 1.125rem; line-height: 1.75rem;',
-    ['2xl']: 'font-size: 1.25rem; line-height: 2rem;',
-  },
-
-  fontWeight: {
-    regular: 400,
-    medium: 500,
-    bold: 700,
+  typography: {
+    scale: {
+      xs: { fontSize: '0.75rem', lineHeight: '1rem' },
+      sm: { fontSize: '0.8rem', lineHeight: '1rem' },
+      base: { fontSize: '0.875rem', lineHeight: '1.25rem' },
+      lg: { fontSize: '1rem', lineHeight: '1.5rem' },
+      xl: { fontSize: '1.125rem', lineHeight: '1.75rem' },
+      ['2xl']: { fontSize: '1.25rem', lineHeight: '2rem' },
+    },
+    fontWeight: {
+      regular: 400,
+      medium: 500,
+      bold: 700,
+    },
   },
 
   radius: {
@@ -152,7 +153,7 @@ const baseTheme = {
     full: '9999px',
   },
 
-  space: {
+  spacing: {
     xs: '0.25rem', // 4px
     sm: '0.5rem', // 8px
     md: '0.75rem', // 12px
@@ -175,47 +176,44 @@ const baseTheme = {
   },
 };
 
-// Light Theme
 export const lightTheme: Theme = {
   mode: 'light',
   ...baseTheme,
   colors: {
     text: {
-      default: colors.black,
-      subtle: colors.grey600,
+      primary: colors.black,
+      secondary: colors.grey600,
       accent: colors.blue400,
       inverse: colors.white,
       success: colors.blue600,
       error: colors.red500,
       warning: colors.orange500,
       disabled: colors.grey400,
-      white: colors.white,
-      black: colors.black,
     },
-    line: {
+    border: {
+      default: colors.grey300,
+      button: {
+        default: colors.grey200,
+      },
       input: {
         default: colors.grey300,
         error: colors.red500,
       },
-      box: colors.grey300,
       divider: {
         default: colors.grey200,
         accent: colors.blue600,
       },
     },
     background: {
-      white: colors.white,
-      black: colors.black,
-      layer0: colors.white,
-      layer1: colors.bgLight,
-      layer2: colors.grey50,
+      surface: colors.white,
+      canvas: colors.bgLight,
       accent: colors.blue400,
       error: colors.red400,
       button: {
         default: colors.grey900,
         accent: colors.blue400,
         outline: colors.white,
-        secondary: colors.grey200,
+        secondary: colors.grey50,
         transparent: 'transparent',
         error: colors.red50,
         link: 'transparent',
@@ -242,39 +240,39 @@ export const lightTheme: Theme = {
     },
   },
   shadow: {
-    onlyBottom: '0px 4px 4px rgba(0, 0, 0, 0.06)',
-    dp01: '0px 10px 34px rgba(0, 0, 0, 0.1)',
-    dp02: '0px 4px 12px rgba(0, 0, 0, 0.15)',
-    dp03: '0px 12px 60px rgba(0, 0, 0, 0.2)',
-    dp04: '0px 35px 64px rgba(0, 0, 0, 0.25)',
+    bottom: '0px 4px 4px rgba(0, 0, 0, 0.06)',
+    sm: '0px 2px 8px rgba(0, 0, 0, 0.06)',
+    md: '0px 4px 12px rgba(0, 0, 0, 0.08)',
+    lg: '0px 8px 20px rgba(0, 0, 0, 0.10)',
+    xl: '0px 12px 28px rgba(0, 0, 0, 0.12)',
     inset: 'inset 0px 4px 4px rgba(0, 0, 0, 0.25)',
   },
 };
 
-// Dark Theme
 export const darkTheme: Theme = {
   mode: 'dark',
   ...baseTheme,
   colors: {
     text: {
-      default: colors.grey50,
-      subtle: colors.grey400,
+      primary: colors.grey50,
+      secondary: colors.grey400,
       accent: colors.blue500,
       inverse: colors.black,
       success: colors.blue400,
       error: colors.red300,
       warning: colors.orange400,
       disabled: colors.grey600,
-      white: colors.white,
-      black: colors.black,
     },
 
-    line: {
+    border: {
+      default: colors.grey700,
+      button: {
+        default: colors.grey600,
+      },
       input: {
         default: colors.grey800,
         error: colors.red600,
       },
-      box: colors.grey700,
       divider: {
         default: colors.grey400,
         accent: colors.blue600,
@@ -282,17 +280,15 @@ export const darkTheme: Theme = {
     },
 
     background: {
-      white: colors.white,
-      black: colors.black,
-      layer0: colors.bgDark,
-      layer1: colors.black,
-      layer2: colors.grey900,
+      surface: colors.bgDark,
+      canvas: colors.black,
       accent: colors.blue500,
       error: colors.red400,
+
       button: {
         default: colors.grey50,
         accent: colors.blue500,
-        outline: colors.grey900,
+        outline: colors.grey800,
         secondary: colors.grey700,
         transparent: 'transparent',
         error: colors.red900,
@@ -319,11 +315,11 @@ export const darkTheme: Theme = {
     },
   },
   shadow: {
-    onlyBottom: '0px 4px 4px rgba(0, 0, 0, 0.4)',
-    dp01: '0px 10px 34px rgba(0, 0, 0, 0.6)',
-    dp02: '0px 4px 12px rgba(0, 0, 0, 0.5)',
-    dp03: '0px 12px 60px rgba(0, 0, 0, 0.7)',
-    dp04: '0px 35px 64px rgba(0, 0, 0, 0.75)',
+    bottom: '0px 4px 4px rgba(0, 0, 0, 0.24)',
+    sm: '0px 2px 8px rgba(0, 0, 0, 0.24)',
+    md: '0px 4px 12px rgba(0, 0, 0, 0.28)',
+    lg: '0px 8px 20px rgba(0, 0, 0, 0.32)',
+    xl: '0px 12px 28px rgba(0, 0, 0, 0.36)',
     inset: 'inset 0px 2px 6px rgba(255, 255, 255, 0.1)',
   },
 };

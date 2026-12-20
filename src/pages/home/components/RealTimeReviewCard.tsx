@@ -20,7 +20,15 @@ export default function ReviewCard({ review }: ReviewCardProps) {
   } = review;
 
   return (
-    <Box $p="lg" $bg="default" $br="lg">
+    <Box
+      $p="lg"
+      $bg="default"
+      $br="lg"
+      $shadow="lg"
+      css={(theme) => css`
+        border: 1px solid ${theme.colors.border.default};
+      `}
+    >
       <Flex $dir="col" $gap="md">
         <Flex $dir="row" $justify="between" $align="start">
           <Flex $align="center" $gap="xs">
@@ -55,7 +63,7 @@ const ClientImage = styled(ImageWrapper)`
   width: 46px;
   height: 46px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
 `;
 
 const ReviewText = styled.p`
@@ -66,5 +74,5 @@ const ReviewText = styled.p`
   -webkit-line-clamp: 3;
   white-space: pre-wrap;
   word-wrap: break-word;
-  ${({ theme }) => theme.typeScale.base};
+  ${({ theme }) => theme.typography.scale.base};
 `;

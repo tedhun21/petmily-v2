@@ -149,12 +149,12 @@ const StyledToastRoot = styled(Toast.Root, {
   align-items: center;
   width: 100%;
   min-height: 56px;
-  padding: ${({ theme }) => theme.space.lg};
+  padding: ${({ theme }) => theme.spacing.lg};
   border: 1px solid ${({ $type }) => TOAST_COLOR[$type]};
   border-radius: ${({ theme }) => theme.radius.md};
   background: ${({ theme }) => theme.colors.background.box.default};
-  box-shadow: ${({ theme }) => theme.shadow.dp01};
-  color: ${({ theme }) => theme.colors.text.default};
+  box-shadow: ${({ theme }) => theme.shadow.md};
+  color: ${({ theme }) => theme.colors.text.primary};
 
   &:hover > button,
   &:focus-within > button {
@@ -202,14 +202,14 @@ const ToastTitle = styled(Toast.Title)`
   line-height: 1.4;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  ${({ theme }) => theme.typeScale.base};
+  ${({ theme }) => theme.typography.scale.base};
 `;
 
 const ToastDescription = styled(Toast.Description)`
   margin-top: 4px;
   font-size: 13px;
   line-height: 1.45;
-  color: ${({ theme }) => theme.colors.text.subtle};
+  color: ${({ theme }) => theme.colors.text.secondary};
   white-space: pre-line;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -224,7 +224,7 @@ const ToastClose = styled(Toast.Close)`
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: ${({ theme }) => theme.colors.text.subtle};
+  color: ${({ theme }) => theme.colors.text.secondary};
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -239,7 +239,7 @@ const ToastClose = styled(Toast.Close)`
 
   &:hover {
     background: ${({ theme }) => theme.colors.background.box.accent};
-    color: ${({ theme }) => theme.colors.text.default};
+    color: ${({ theme }) => theme.colors.text.primary};
   }
 `;
 
@@ -251,9 +251,9 @@ const ToastAction = styled(Toast.Action)`
   font-size: 13px;
   font-weight: 600;
   border-radius: 6px;
-  border: 1px solid ${({ theme }) => theme.colors.line.box};
+  border: 1px solid ${({ theme }) => theme.colors.border.default};
   background: ${({ theme }) => theme.colors.background.box.default};
-  color: ${({ theme }) => theme.colors.text.default};
+  color: ${({ theme }) => theme.colors.text.primary};
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -262,6 +262,6 @@ const ToastAction = styled(Toast.Action)`
 
   &:hover {
     background: ${({ theme }) => theme.colors.background.box.accent};
-    border-color: ${({ theme }) => theme.colors.line.input.default};
+    border-color: ${({ theme }) => theme.colors.border.input.default};
   }
 `;

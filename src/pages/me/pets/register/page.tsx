@@ -331,10 +331,10 @@ export const TypeRadioLabel = styled.label<{ $isSelected?: boolean }>`
   flex: 1;
   justify-content: center;
   align-items: center;
-  padding: ${({ theme }) => theme.space.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
   background-color: ${({ theme, $isSelected }) =>
     $isSelected ? theme.colors.background.box.accent : theme.colors.background.box.default};
-  color: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.text.white : theme.colors.text.default)};
+  color: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.text.inverse : theme.colors.text.primary)};
   transition: 0.3s ease-in-out;
   cursor: pointer;
 
@@ -352,15 +352,15 @@ export const TypeRadioLabel = styled.label<{ $isSelected?: boolean }>`
 `;
 
 export const GenderRadioLabel = styled.label`
-  ${({ theme }) => theme.typeScale.sm};
+  ${({ theme }) => theme.typography.scale.sm};
 `;
 
 export const NeuteringButton = styled.label<{ $isSelected: boolean }>`
   background-color: ${({ theme, $isSelected }) =>
     $isSelected ? theme.colors.background.box.accent : theme.colors.background.box.default};
-  padding: ${({ theme }) => `${theme.space.sm} ${theme.space.lg}`};
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.lg}`};
   border-radius: ${({ theme }) => theme.radius.sm};
-  color: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.text.white : theme.colors.text.default)};
+  color: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.text.inverse : theme.colors.text.primary)};
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
   ${({ theme, $isSelected }) =>
@@ -381,10 +381,10 @@ export const NeuteringButton = styled.label<{ $isSelected: boolean }>`
 export const PetTextarea = styled.textarea`
   flex: auto;
   width: 100%;
-  padding: ${({ theme }) => theme.space.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
   background-color: ${({ theme }) => theme.colors.background.input.default};
-  border: 1px solid ${({ theme }) => theme.colors.line.input};
-  border-color: ${({ theme }) => theme.colors.line.input.default};
+  border: 1px solid ${({ theme }) => theme.colors.border.input.default};
+  border-color: ${({ theme }) => theme.colors.border.input.default};
   border-radius: ${({ theme }) => theme.radius.md};
   color: inherit;
   &:focus {
@@ -402,7 +402,7 @@ export const PetTextarea = styled.textarea`
   &:focus {
     border-color: color-mix(
       in oklab,
-      ${({ theme }) => theme.colors.line.input.default},
+      ${({ theme }) => theme.colors.border.input.default},
       ${({ theme }) => (theme.mode === 'light' ? 'black' : 'white')} 30%
     );
   }

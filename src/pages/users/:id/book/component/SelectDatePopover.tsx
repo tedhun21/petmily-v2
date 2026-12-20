@@ -56,10 +56,11 @@ export default function SelectDatePopover({ possibleDays }: SelectDatePopoverPro
           align="start"
           css={(theme) => css`
             overflow: hidden;
+            border: 1px solid ${theme.colors.border.default};
             border-radius: ${theme.radius.lg};
             background-color: ${theme.colors.background.box.default};
-            box-shadow: ${theme.shadow.dp01};
-            padding: ${theme.space.lg};
+            box-shadow: ${theme.shadow.sm};
+            padding: ${theme.spacing.lg};
           `}
         >
           <Controller

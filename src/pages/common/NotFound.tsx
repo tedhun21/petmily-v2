@@ -30,11 +30,11 @@ const Icon = styled.img`
 
 const Image = styled.img`
   width: 200px;
-  margin-bottom: ${({ theme }) => theme.space['3xl']};
+  margin-bottom: ${({ theme }) => theme.spacing['3xl']};
 `;
 
 const Logo = styled.img`
   width: 100px;
-  margin-top: ${({ theme }) => theme.space['3xl']};
-  margin-bottom: ${({ theme }) => theme.space['3xl']};
+  margin-top: ${({ theme }) => theme.spacing['3xl']};
+  margin-bottom: ${({ theme }) => theme.spacing['3xl']};
 `;

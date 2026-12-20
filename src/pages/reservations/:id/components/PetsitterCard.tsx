@@ -25,8 +25,8 @@ export default function PetsitterCard({ petsitterUser }: PetsitterCardProps) {
         $p="md"
         $br="lg"
         css={(theme) => css`
-          border: 1px solid ${theme.colors.line.box};
-          background-color: ${theme.colors.background.layer2};
+          border: 1px solid ${theme.colors.border.default};
+          background-color: ${theme.colors.background.box.default};
         `}
       >
         <Flex $justify="between" $align="center">
@@ -52,7 +52,7 @@ export default function PetsitterCard({ petsitterUser }: PetsitterCardProps) {
                 <Text>(리뷰 {petsitterUser?.petsitterProfile?.reviewCount}개)</Text>
               </Flex>
 
-              <Text $size="xs" $color="subtle">
+              <Text $size="xs" $color="secondary">
                 {petsitterUser?.petsitterProfile?.possibleLocations?.join(' · ') ?? ''}
               </Text>
             </Flex>
@@ -71,5 +71,5 @@ const PetsitterImage = styled(ImageWrapper)`
   width: 64px;
   height: 64px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
 `;

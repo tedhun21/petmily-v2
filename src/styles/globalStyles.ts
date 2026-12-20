@@ -17,9 +17,9 @@ export const globalStyles = (theme: Theme) => css`
 
   body {
     font-family: 'Noto Sans KR', Roboto, sans-serif;
-    font-weight: ${theme.fontWeight.regular};
+    font-weight: ${theme.typography.fontWeight.regular};
     background-color: ${theme.colors.background.layer1};
-    color: ${theme.colors.text.default};
+    color: ${theme.colors.text.primary};
   }
 
   a {

@@ -83,6 +83,6 @@ export default function MyPetContainer() {
 const CardContainer = styled.ul`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-gap: ${({ theme }) => theme.space.md};
+  grid-gap: ${({ theme }) => theme.spacing.md};
   width: 100%;
 `;

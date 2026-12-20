@@ -89,8 +89,8 @@ const StyledDayPicker = styled(ReactDayPicker)<{
         css`
           height: ${$captionHeight}px;
         `}
-      font-weight: ${({ theme }) => theme.fontWeight.bold};
-      ${({ theme }) => theme.typeScale.lg};
+      font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+      ${({ theme }) => theme.typography.scale.lg};
     }
 
     .rdp-month_grid {
@@ -116,7 +116,7 @@ const StyledDayPicker = styled(ReactDayPicker)<{
       cursor: pointer;
 
       > .rdp-chevron {
-        fill: ${({ theme }) => theme.colors.text.default};
+        fill: ${({ theme }) => theme.colors.text.primary};
       }
     }
 
@@ -176,7 +176,7 @@ const StyledDayPicker = styled(ReactDayPicker)<{
 
     .rdp-weekday {
       color: ${({ theme }) => theme.colors.text.disabled};
-      ${({ theme }) => theme.typeScale.sm};
+      ${({ theme }) => theme.typography.scale.sm};
     }
 
     .rdp-weekday,
@@ -194,7 +194,7 @@ const StyledDayPicker = styled(ReactDayPicker)<{
     }
 
     .rdp-day:not(.rdp-selected) .rdp-day_button:hover {
-      border: 2px solid ${({ theme }) => theme.colors.line.box};
+      border: 2px solid ${({ theme }) => theme.colors.border.default};
       border-radius: ${({ theme }) => theme.radius.md};
     }
 
@@ -215,7 +215,7 @@ const StyledDayPicker = styled(ReactDayPicker)<{
         .rdp-day_button {
           background-color: ${({ theme }) => theme.colors.background.accent};
           border-radius: ${({ theme }) => theme.radius.md};
-          color: ${({ theme }) => theme.colors.text.white};
+          color: white;
         }
       }
 
@@ -223,7 +223,6 @@ const StyledDayPicker = styled(ReactDayPicker)<{
       &.rdp-range_start.rdp-range_end .rdp-day_button {
         background-color: ${({ theme }) => theme.colors.background.accent};
         border-radius: ${({ theme }) => theme.radius.md};
-        color: ${({ theme }) => theme.colors.text.white};
       }
 
       // 중간
@@ -259,7 +258,7 @@ const StyledDayPicker = styled(ReactDayPicker)<{
         .rdp-day_button {
           background-color: ${({ theme }) => theme.colors.background.accent};
           border-radius: ${({ theme }) => theme.radius.md};
-          color: ${({ theme }) => theme.colors.text.white};
+          color: white;
         }
       }
     }

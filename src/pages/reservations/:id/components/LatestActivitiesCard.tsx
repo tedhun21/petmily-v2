@@ -24,7 +24,7 @@ export default function LatestActivitiesCard({ reservationId, activities = [] }:
       $p="md"
       $br="lg"
       css={(theme) => css`
-        border: 1px solid ${theme.colors.line.box};
+        border: 1px solid ${theme.colors.border.default};
       `}
     >
       <Flex $dir="col" $gap="md">
@@ -90,14 +90,14 @@ export default function LatestActivitiesCard({ reservationId, activities = [] }:
 const ActivityList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.space.md};
+  gap: ${({ theme }) => theme.spacing.md};
 `;
 
 const ActivityItem = styled.div`
   display: flex;
-  gap: ${({ theme }) => theme.space.sm};
-  padding-bottom: ${({ theme }) => theme.space.md};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.line.divider.default};
+  gap: ${({ theme }) => theme.spacing.sm};
+  padding-bottom: ${({ theme }) => theme.spacing.md};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border.divider.default};
   &:last-child {
     padding-bottom: 0;
     border-bottom: 0;
@@ -117,13 +117,13 @@ const ActivityIcon = styled.div`
 
 const ActivityBody = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.text.default};
-  ${({ theme }) => theme.typeScale.sm};
+  color: ${({ theme }) => theme.colors.text.primary};
+  ${({ theme }) => theme.typography.scale.sm};
 `;
 
 const PhotoList = styled.div`
   display: flex;
-  gap: ${({ theme }) => theme.space.xs};
+  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const Photo = styled(ImageWrapper)`
@@ -136,6 +136,6 @@ const PhotoCount = styled.div`
   display: flex;
   align-items: center;
   gap: 2px;
-  color: ${({ theme }) => theme.colors.text.subtle};
-  ${({ theme }) => theme.typeScale.xs};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  ${({ theme }) => theme.typography.scale.xs};
 `;

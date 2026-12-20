@@ -132,10 +132,10 @@ const CapsuleWrapper = styled.div<{
 
     return undefined;
   }};
-  border-top-left-radius: ${({ $isRowStart, theme }) => ($isRowStart ? theme.space.sm : 0)};
-  border-bottom-left-radius: ${({ $isRowStart, theme }) => ($isRowStart ? theme.space.sm : 0)};
-  border-top-right-radius: ${({ $isRowEnd, theme }) => ($isRowEnd ? theme.space.sm : 0)};
-  border-bottom-right-radius: ${({ $isRowEnd, theme }) => ($isRowEnd ? theme.space.sm : 0)};
+  border-top-left-radius: ${({ $isRowStart, theme }) => ($isRowStart ? theme.spacing.sm : 0)};
+  border-bottom-left-radius: ${({ $isRowStart, theme }) => ($isRowStart ? theme.spacing.sm : 0)};
+  border-top-right-radius: ${({ $isRowEnd, theme }) => ($isRowEnd ? theme.spacing.sm : 0)};
+  border-bottom-right-radius: ${({ $isRowEnd, theme }) => ($isRowEnd ? theme.spacing.sm : 0)};
 `;
 
 const Time = styled.li<{ $selected: boolean }>`
@@ -143,20 +143,20 @@ const Time = styled.li<{ $selected: boolean }>`
   justify-content: center;
   align-items: center;
   white-space: nowrap;
-  border-radius: ${({ theme }) => theme.space.md};
+  border-radius: ${({ theme }) => theme.spacing.md};
   border: 1px solid transparent;
 
   &:hover {
-    border: 1px solid ${({ theme }) => theme.colors.line.box};
+    border: 1px solid ${({ theme }) => theme.colors.border.default};
   }
 `;
 
 const CapsuleButton = styled.button<{ $selected: boolean }>`
   font-variant-numeric: tabular-nums;
 
-  padding: ${({ theme }) => theme.space.sm} ${({ theme }) => theme.space.md};
-  border-radius: ${({ theme }) => theme.space.md};
-  color: ${({ theme, $selected }) => ($selected ? theme.colors.text.white : 'inherit')};
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.spacing.md};
+  color: ${({ theme, $selected }) => ($selected ? theme.colors.text.inverse : 'inherit')};
   background-color: ${({ theme, $selected }) => $selected && theme.colors.background.accent};
-  font-weight: ${({ theme }) => theme.fontWeight.bold};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
 `;

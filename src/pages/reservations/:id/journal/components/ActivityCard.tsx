@@ -48,7 +48,7 @@ export default function ActivityCard({ config, pets, value, onChange, onRemove }
       css={(theme) => css`
         border: 1px solid gray;
         border-radius: ${theme.radius.md};
-        background-color: ${theme.colors.background.layer2};
+        background-color: ${theme.colors.background.box.default};
       `}
     >
       <Flex $dir="col" $gap="md">
@@ -172,7 +172,9 @@ export default function ActivityCard({ config, pets, value, onChange, onRemove }
           onRemove={(photo) => {
             updateValue({
               existingPhotos:
-                typeof photo === 'string' ? value.existingPhotos.filter((item) => item !== photo) : value.existingPhotos,
+                typeof photo === 'string'
+                  ? value.existingPhotos.filter((item) => item !== photo)
+                  : value.existingPhotos,
               newFiles: typeof photo === 'string' ? value.newFiles : value.newFiles.filter((item) => item !== photo),
               deletePhotos:
                 typeof photo === 'string' && !value.deletePhotos.includes(photo)
@@ -189,14 +191,14 @@ export default function ActivityCard({ config, pets, value, onChange, onRemove }
 const ActivityTextArea = styled.textarea`
   width: 100%;
   resize: vertical;
-  padding: ${({ theme }) => theme.space.xs} ${({ theme }) => theme.space.sm};
-  border: 1px solid ${({ theme }) => theme.colors.line.input.default};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border.input.default};
   border-radius: ${({ theme }) => theme.radius.sm};
-  background-color: ${({ theme }) => theme.colors.background.layer0};
-  color: ${({ theme }) => theme.colors.text.default};
+  background-color: ${({ theme }) => theme.colors.background.surface};
+  color: ${({ theme }) => theme.colors.text.primary};
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.text.subtle};
+    color: ${({ theme }) => theme.colors.text.secondary};
   }
 
   &:hover {
@@ -205,16 +207,16 @@ const ActivityTextArea = styled.textarea`
 
   &:focus {
     outline: none;
-    border-color: ${({ theme }) => theme.colors.line.input.default};
+    border-color: ${({ theme }) => theme.colors.border.input.default};
   }
 
-  ${({ theme }) => theme.typeScale.sm};
+  ${({ theme }) => theme.typography.scale.sm};
 `;
 
 const PetToggleGroup = styled(ToggleGroup.Root)`
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: ${({ theme }) => theme.space.xs};
+  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const PetImageWrapper = styled(ImageWrapper)`
@@ -226,15 +228,15 @@ const PetImageWrapper = styled(ImageWrapper)`
 const PetToggleItem = styled(ToggleGroup.Item)`
   width: 100%;
   min-width: 0;
-  padding: ${({ theme }) => theme.space.sm};
-  border: 1px solid ${({ theme }) => theme.colors.line.input.default};
+  padding: ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border.input.default};
   border-radius: ${({ theme }) => theme.radius.md};
-  background: ${({ theme }) => theme.colors.background.layer0};
-  color: ${({ theme }) => theme.colors.text.default};
+  background: ${({ theme }) => theme.colors.background.surface};
+  color: ${({ theme }) => theme.colors.text.primary};
   cursor: pointer;
 
   &[data-state='on'] {
-    border-color: ${({ theme }) => theme.colors.line.box};
+    border-color: ${({ theme }) => theme.colors.border.default};
     background: ${({ theme }) => theme.colors.background.box.accent};
     color: ${({ theme }) => theme.colors.text.accent};
   }
@@ -245,7 +247,7 @@ const PetToggleItem = styled(ToggleGroup.Item)`
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.line.box};
+    outline: 2px solid ${({ theme }) => theme.colors.border.default};
     outline-offset: 2px;
   }
 `;

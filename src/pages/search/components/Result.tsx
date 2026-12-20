@@ -55,10 +55,10 @@ export default function Result({ user }: ResultProps) {
 const Card = styled(Link)`
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.space.lg};
-  padding: ${({ theme }) => theme.space.lg};
-  border-radius: ${({ theme }) => theme.space.xl};
-  box-shadow: ${({ theme }) => theme.shadow.dp01};
+  gap: ${({ theme }) => theme.spacing.lg};
+  padding: ${({ theme }) => theme.spacing.lg};
+  border-radius: ${({ theme }) => theme.spacing.xl};
+  box-shadow: ${({ theme }) => theme.shadow.sm};
 `;
 
 const PetsitterImageWrapper = styled(ImageWrapper)`

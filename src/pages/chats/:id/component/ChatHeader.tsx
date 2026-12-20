@@ -26,7 +26,7 @@ export default function ChatHeader() {
   return (
     <Header
       css={(theme) => ({
-        boxShadow: theme.shadow.dp01,
+        boxShadow: theme.shadow.sm,
       })}
     >
       <Header.Left>

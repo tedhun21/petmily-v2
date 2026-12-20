@@ -45,7 +45,7 @@ const LocationImageWrapper = styled.div`
   display: flex;
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radius.lg};
-  box-shadow: ${({ theme }) => theme.shadow.dp03};
+  box-shadow: ${({ theme }) => theme.shadow.lg};
 `;
 
 const LocationImg = styled.img`

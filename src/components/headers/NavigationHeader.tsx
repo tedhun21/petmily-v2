@@ -32,6 +32,6 @@ const Sticky = styled.div`
   position: sticky;
   top: 0;
   width: 100%;
-  background-color: ${({ theme }) => theme.colors.background.layer0};
+  background-color: ${({ theme }) => theme.colors.background.surface};
   z-index: ${({ theme }) => theme.zIndex.header};
 `;

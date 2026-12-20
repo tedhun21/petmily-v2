@@ -19,7 +19,7 @@ export const Divider = styled.div<{
   $thickness?: string;
   $length?: string;
 }>`
-  background-color: ${({ theme }) => theme.colors.line.divider.default};
+  background-color: ${({ theme }) => theme.colors.border.divider.default};
 
   ${({ $orientation, $thickness, $length }) =>
     $orientation === 'vertical'

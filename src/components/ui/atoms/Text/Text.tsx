@@ -1,24 +1,29 @@
-import React from 'react';
+import type { Theme } from '@emotion/react';
 import styled from '@emotion/styled';
-import type { Theme } from '@/styles/theme';
-import { getThemeValue } from '@/utils/misc';
 
-// 스타일용 프롭 타입 정의
 interface StyledTextProps {
-  $size?: keyof Theme['typeScale'];
-  $weight?: keyof Theme['fontWeight'];
-  $color?: string;
+  $size?: keyof Theme['typography']['scale'];
+  $weight?: keyof Theme['typography']['fontWeight'];
+  $color?: keyof Theme['colors']['text'] | 'inherit' | (string & {});
 }
 
-// 실제 스타일드 컴포넌트 (내부용)
+const getThemeValue = (theme: Theme, color: NonNullable<StyledTextProps['$color']>): string => {
+  if (color === 'inherit') return 'inherit';
+
+  if (color in theme.colors.text) {
+    return theme.colors.text[color as keyof Theme['colors']['text']];
+  }
+
+  return color;
+};
+
 const StyledText = styled.span<StyledTextProps>`
-  color: ${({ theme, $color = 'default' }) =>
-    $color === 'inherit' ? 'inherit' : getThemeValue(theme.colors.text, $color)};
-  font-weight: ${({ theme, $weight = 'medium' }) => theme.fontWeight[$weight]};
-  ${({ theme, $size = 'base' }) => theme.typeScale[$size]};
+  color: ${({ theme, $color = 'primary' }) => getThemeValue(theme, $color)};
+  font-weight: ${({ theme, $weight = 'medium' }) => theme.typography.fontWeight[$weight]};
+  font-size: ${({ theme, $size = 'base' }) => theme.typography.scale[$size].fontSize};
+  line-height: ${({ theme, $size = 'base' }) => theme.typography.scale[$size].lineHeight};
 `;
 
-// 외부 노출용 Text 컴포넌트 인터페이스
 export interface TextProps extends React.HTMLAttributes<HTMLSpanElement>, StyledTextProps {
   as?: React.ElementType;
 }

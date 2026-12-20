@@ -369,7 +369,7 @@ const InputWrapper = styled(Box)`
 
 const RoleCard = styled(Box)<{ active: boolean }>`
   flex: 1;
-  border: 2px solid ${({ theme, active }) => (active ? theme.colors.background.accent : theme.colors.line.box)};
+  border: 2px solid ${({ theme, active }) => (active ? theme.colors.background.accent : theme.colors.border.default)};
   border-radius: ${({ theme }) => theme.radius.md};
   cursor: pointer;
   transition: all 0.2s ease;

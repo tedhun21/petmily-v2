@@ -8,7 +8,6 @@ import type { RootState } from '@/store';
 import { fetcher } from '@/api';
 import type { Reservation } from '@/types/reservation.type';
 import type { OffsetResponse } from '@/types/common.type';
-import Box from '@/components/ui/Box';
 import Flex from '@/components/ui/Flex';
 import CareCardSkeleton from './CareCardSkeleton';
 import ReservationCard from './ReservationCard';
@@ -78,23 +77,21 @@ export default function ReservationContainer() {
   }
 
   return (
-    <Box $p="md">
-      <Flex $dir="col" $gap="lg">
-        {data &&
-          data?.map((page) =>
-            page?.results?.map((reservation: Reservation) => (
-              <ReservationCard key={reservation.id} reservation={reservation} />
-            )),
-          )}
-
-        {!isEnd && (
-          <div ref={ref}>
-            <Flex $justify="center" $align="center">
-              <Spinner color="#279EFF" />
-            </Flex>
-          </div>
+    <Flex $dir="col" $gap="lg">
+      {data &&
+        data?.map((page) =>
+          page?.results?.map((reservation: Reservation) => (
+            <ReservationCard key={reservation.id} reservation={reservation} />
+          )),
         )}
-      </Flex>
-    </Box>
+
+      {!isEnd && (
+        <div ref={ref}>
+          <Flex $justify="center" $align="center">
+            <Spinner color="#279EFF" />
+          </Flex>
+        </div>
+      )}
+    </Flex>
   );
 }

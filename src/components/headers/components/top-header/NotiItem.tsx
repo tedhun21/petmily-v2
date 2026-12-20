@@ -28,10 +28,10 @@ export default function NotiItem({ notificationRecipient }: IProps) {
         {/* 오른쪽: 알림 내용 */}
         <ContentBox $dir="col" $gap="xs">
           <Flex $justify="between" $align="center">
-            <Text $size="xs" $color="subtle" $weight="medium">
+            <Text $size="xs" $color="secondary" $weight="medium">
               {sender?.nickname || '시스템'}
             </Text>
-            <Text $size="xs" $color="subtle">
+            <Text $size="xs" $color="secondary">
               {dateAgo(notification.createdAt)}
             </Text>
           </Flex>
@@ -51,7 +51,7 @@ export default function NotiItem({ notificationRecipient }: IProps) {
 const ItemWrapper = styled.div<{ $isRead: boolean }>`
   position: relative;
   width: 100%;
-  padding: ${({ theme }) => theme.space.md};
+  padding: ${({ theme }) => theme.spacing.md};
   border-radius: ${({ theme }) => theme.radius.md};
   background-color: ${({ $isRead, theme }) => ($isRead ? 'transparent' : theme.colors.background.layer1)};
   cursor: pointer;
@@ -68,7 +68,7 @@ const ProfileImage = styled.img`
   border-radius: ${({ theme }) => theme.radius.full};
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid ${({ theme }) => theme.colors.line.divider};
+  border: 1px solid ${({ theme }) => theme.colors.border.divider.default};
 `;
 
 const ContentBox = styled(Flex)`

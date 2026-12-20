@@ -55,7 +55,7 @@ export default function ActivityOptions({ config, value, onChange }: ActivityOpt
 
 const OptionToggleGroup = styled(ToggleGroup.Root)`
   display: flex;
-  gap: ${({ theme }) => theme.space.xs};
+  gap: ${({ theme }) => theme.spacing.xs};
   flex-wrap: wrap;
 `;
 

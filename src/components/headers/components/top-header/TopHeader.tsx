@@ -68,7 +68,6 @@ export default function TopHeader() {
               <>
                 <div style={{ position: 'relative' }}>
                   <NotificationDropdown />
-
                 </div>
 
                 <div style={{ position: 'relative' }}>
@@ -81,7 +80,7 @@ export default function TopHeader() {
                   {totalUnreadMessageCount > 0 && (
                     <UnreadCountContainer>
                       <RedBg>
-                        <Text $size="xs" $color="white">
+                        <Text $size="xs" $color="inverse">
                           {totalUnreadMessageCount}
                         </Text>
                       </RedBg>

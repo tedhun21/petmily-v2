@@ -45,7 +45,7 @@ export default function ChatRoomItem({ chatRoom }: ChatRoomItemProps) {
             <Text $size="xs">{updatedAtAgo(chatRoom.lastMessage?.createdAt ?? '')}</Text>
             {totalUnreadCount > 0 && (
               <NewMessage>
-                <Text $size="xs" $color="white">
+                <Text $size="xs" $color="inverse">
                   {totalUnreadCount}
                 </Text>
               </NewMessage>
@@ -97,9 +97,9 @@ const NewMessage = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  min-width: ${({ theme }) => theme.space.xl};
-  height: ${({ theme }) => theme.space.xl};
-  padding: ${({ theme }) => theme.space.xs};
+  min-width: ${({ theme }) => theme.spacing.xl};
+  height: ${({ theme }) => theme.spacing.xl};
+  padding: ${({ theme }) => theme.spacing.xs};
   background-color: ${({ theme }) => theme.colors.background.error};
   border-radius: ${({ theme }) => theme.radius.md};
 `;

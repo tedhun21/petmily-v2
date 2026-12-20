@@ -44,7 +44,7 @@ export default function ActivityPhotos({ existingPhotos, newFiles, onAdd, onRemo
         <Camera />
         <div>
           <Text>사진 추가</Text>
-          <Text $size="sm" $color="subtle">
+          <Text $size="sm" $color="secondary">
             (선택 사항)
           </Text>
         </div>

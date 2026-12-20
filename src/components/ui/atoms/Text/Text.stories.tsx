@@ -50,7 +50,7 @@ export const Colored: Story = {
   },
 };
 
-const sizes: (keyof typeof lightTheme.typeScale)[] = ['xs', 'sm', 'base', 'lg', 'xl', '2xl'];
+const sizes: (keyof typeof lightTheme.typography.scale)[] = ['xs', 'sm', 'base', 'lg', 'xl', '2xl'];
 
 export const AllSizes: Story = {
   render: (args) => (
@@ -65,7 +65,7 @@ export const AllSizes: Story = {
   ),
 };
 
-const weights: (keyof typeof lightTheme.fontWeight)[] = ['regular', 'medium', 'bold'];
+const weights: (keyof typeof lightTheme.typography.fontWeight)[] = ['regular', 'medium', 'bold'];
 
 export const AllWeights: Story = {
   render: (args) => (

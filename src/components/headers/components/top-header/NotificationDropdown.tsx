@@ -112,10 +112,10 @@ const Background = styled.div`
   overflow-y: auto;
   min-width: 120px;
   max-height: 300px;
-  padding: ${({ theme }) => theme.space.sm};
+  padding: ${({ theme }) => theme.spacing.sm};
   border-radius: ${({ theme }) => theme.radius.md};
-  background-color: ${({ theme }) => theme.colors.background.layer0};
-  box-shadow: ${({ theme }) => theme.shadow.dp01};
+  background-color: ${({ theme }) => theme.colors.background.surface};
+  box-shadow: ${({ theme }) => theme.shadow.md};
   z-index: ${({ theme }) => theme.zIndex.dropdownMenu};
 
   /* 1. 스크롤바 전체 영역 설정 */

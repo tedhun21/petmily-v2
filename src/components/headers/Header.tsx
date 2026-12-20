@@ -27,11 +27,11 @@ const HeaderWrapper = styled.header`
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: ${({ theme }) => theme?.space?.md};
+  gap: ${({ theme }) => theme?.spacing?.md};
 
   width: 100%;
   min-height: 3.5rem;
-  padding: 0 ${({ theme }) => theme.space.md};
+  padding: 0 ${({ theme }) => theme.spacing.md};
   background-color: ${({ theme }) => theme?.colors?.background?.layer0};
 `;
 

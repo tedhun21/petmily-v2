@@ -41,10 +41,23 @@ export const timeRange = (start: string | null, end: string | null, showMeridiem
   return `${formattedStart} ~ ${formattedEnd}`;
 };
 
-/** "몇 년 전", "며칠 전" 등의 상대 시간 반환 */
+/**
+ * 날짜를 상대 시간 또는 날짜 형식으로 변환
+ * - 7일 미만: 상대 시간 (예: 3일 전)
+ * - 7일 이상, 같은 연도: MM.DD (예: 12.13)
+ * - 다른 연도: YYYY.MM.DD (예: 2025.12.13)
+ */
 export const dateAgo = (date: string) => {
   const target = dayjs(date);
-  return target.isValid() ? target.from(dayjs()) : 'Invalid date';
+  const now = dayjs();
+
+  if (!target.isValid()) return 'Invalid date';
+
+  if (now.diff(target, 'day') < 7) {
+    return target.from(now);
+  }
+
+  return target.format(target.isSame(now, 'year') ? 'MM.DD' : 'YYYY.MM.DD');
 };
 
 /** 채팅방 리스트에서 업데이트 시간 표기 */

@@ -220,8 +220,8 @@ export default function EditPetPage() {
                   left: 50%;
                   transform: translate(-50%, -50%);
                   background-color: ${theme.colors.background.box.default};
-                  padding: ${theme.space.lg};
-                  border-radius: ${theme.space.md};
+                  padding: ${theme.spacing.lg};
+                  border-radius: ${theme.spacing.md};
                 `}
               >
                 <Flex $justify="center">
@@ -229,7 +229,7 @@ export default function EditPetPage() {
                 </Flex>
                 <Dialog.Description
                   css={(theme) => css`
-                    margin-top: ${theme.space.md};
+                    margin-top: ${theme.spacing.md};
                   `}
                 >
                   정말로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
@@ -238,7 +238,7 @@ export default function EditPetPage() {
                 <Flex
                   $gap="md"
                   css={(theme) => css`
-                    margin-top: ${theme.space.lg};
+                    margin-top: ${theme.spacing.lg};
                   `}
                 >
                   <Button type="button" variant="error" onClick={handlePetDelete} fullWidth>

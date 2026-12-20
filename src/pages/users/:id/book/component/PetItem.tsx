@@ -66,11 +66,11 @@ const Checked = styled.div<{ $isChecked: boolean }>`
   display: flex;
   justify-content: center;
   align-items: center;
-  width: ${({ theme }) => theme.space['xl']};
-  height: ${({ theme }) => theme.space['xl']};
+  width: ${({ theme }) => theme.spacing['xl']};
+  height: ${({ theme }) => theme.spacing['xl']};
   background-color: ${({ theme }) => theme.colors.background.accent};
   border-radius: ${({ theme }) => theme.radius.full};
   transform: ${({ $isChecked }) => ($isChecked ? 'scale(1)' : 'scale(0)')};
   transition: transform 0.2s ease-in-out;
-  color: ${({ theme }) => theme.colors.text.white};
+  color: ${({ theme }) => theme.colors.text.inverse};
 `;

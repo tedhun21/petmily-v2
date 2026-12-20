@@ -22,8 +22,8 @@ export default function ClientCard({ clientUser }: ClientCardProps) {
       $p="lg"
       $br="lg"
       css={(theme) => css`
-        border: 1px solid ${theme.colors.line.box};
-        background-color: ${theme.colors.background.layer2};
+        border: 1px solid ${theme.colors.border.default};
+        background-color: ${theme.colors.background.box.default};
       `}
     >
       <Flex $justify="between">
@@ -48,5 +48,5 @@ const ClientImage = styled(ImageWrapper)`
   width: 80px;
   height: 80px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 2px solid ${({ theme }) => theme.colors.line.box};
+  border: 2px solid ${({ theme }) => theme.colors.border.default};
 `;

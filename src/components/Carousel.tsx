@@ -418,11 +418,11 @@ const Slide = styled.div`
 const NavigationButton = styled.button<{ $side: 'prev' | 'next' }>`
   position: absolute;
   top: 50%;
-  ${({ $side }) => $side}: ${({ theme }) => theme.space.sm};
+  ${({ $side }) => $side}: ${({ theme }) => theme.spacing.sm};
   transform: translateY(-50%);
   border: 0;
   border-radius: ${({ theme }) => theme.radius.full};
-  padding: ${({ theme }) => `${theme.space.sm} ${theme.space.md}`};
+  padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
   background: ${({ theme }) => theme.colors.background.button.default};
   color: ${({ theme }) => theme.colors.text.inverse};
   cursor: pointer;
@@ -437,8 +437,8 @@ const Pagination = styled.div<{ $type: PaginationOptions['type'] }>`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: ${({ theme }) => theme.space.sm};
-  margin-top: ${({ theme, $type }) => ($type === 'progressbar' ? theme.space.sm : theme.space.md)};
+  gap: ${({ theme }) => theme.spacing.sm};
+  margin-top: ${({ theme, $type }) => ($type === 'progressbar' ? theme.spacing.sm : theme.spacing.md)};
 `;
 
 const Bullet = styled.button`
@@ -447,7 +447,7 @@ const Bullet = styled.button`
   border: 0;
   border-radius: ${({ theme }) => theme.radius.full};
   padding: 0;
-  background: ${({ theme }) => theme.colors.line.divider.default};
+  background: ${({ theme }) => theme.colors.border.divider.default};
   cursor: pointer;
 
   &[aria-current='true'] {
@@ -461,8 +461,8 @@ const Bullet = styled.button`
 `;
 
 const Fraction = styled.span`
-  ${({ theme }) => theme.typeScale.sm};
-  color: ${({ theme }) => theme.colors.text.subtle};
+  ${({ theme }) => theme.typography.scale.sm};
+  color: ${({ theme }) => theme.colors.text.secondary};
 `;
 
 const ProgressBar = styled.div`
@@ -470,7 +470,7 @@ const ProgressBar = styled.div`
   height: 3px;
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radius.full};
-  background: ${({ theme }) => theme.colors.line.divider.default};
+  background: ${({ theme }) => theme.colors.border.divider.default};
 `;
 
 const Progress = styled.div<{ $percent: number }>`
